@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Button } from "@/components/ui/button"
@@ -279,7 +280,7 @@ export default function NewMigrationWizard() {
                 <div className="pb-2 border-b-2 border-slate-100">
                   <h2 className="text-lg font-bold text-slate-800">Step 4 - Validation & Dry Run</h2>
                 </div>
-                <div className="grid grid-cols-2 gap-12 items-start">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
                   <div className="space-y-4">
                     <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-500 mb-6">PRE-FLIGHT RESULTS</p>
                     {checks.map((c, i) => (
@@ -296,28 +297,28 @@ export default function NewMigrationWizard() {
                   </div>
                   <div className="space-y-4">
                     <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-500 mb-6">DRY RUN SUMMARY</p>
-                    <div className="p-8 bg-white rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/50">
-                      <div className="grid grid-cols-3 gap-8 text-center items-end">
-                        <div className="space-y-2">
-                          <p className="text-3xl font-black text-slate-900 tracking-tight">{dryRunStats.scanned.toLocaleString()}</p>
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Scanned</p>
+                    <div className="p-10 bg-white rounded-3xl border border-slate-100 shadow-2xl shadow-slate-200/50">
+                      <div className="flex justify-between items-baseline mb-10 px-2">
+                        <div className="flex flex-col items-center">
+                          <span className="text-3xl font-black text-slate-900 tracking-tighter">{dryRunStats.scanned.toLocaleString()}</span>
+                          <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mt-1">Scanned</span>
                         </div>
-                        <div className="space-y-2">
-                          <p className="text-3xl font-black text-teal-600 tracking-tight">{dryRunStats.ready.toLocaleString()}</p>
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Ready</p>
+                        <div className="flex flex-col items-center">
+                          <span className="text-3xl font-black text-teal-600 tracking-tighter">{dryRunStats.ready.toLocaleString()}</span>
+                          <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mt-1">Ready</span>
                         </div>
-                        <div className="space-y-2">
-                          <p className="text-3xl font-black text-amber-600 tracking-tight">{dryRunStats.warnings.toLocaleString()}</p>
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Warnings</p>
+                        <div className="flex flex-col items-center">
+                          <span className="text-3xl font-black text-amber-600 tracking-tighter">{dryRunStats.warnings.toLocaleString()}</span>
+                          <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mt-1">Warnings</span>
                         </div>
                       </div>
                       <Button 
                         variant="outline" 
-                        className="w-full mt-10 gap-3 font-bold py-6 rounded-xl border-slate-100 bg-slate-50/50 hover:bg-slate-100/80 transition-all" 
+                        className="w-full gap-3 font-bold py-7 rounded-2xl border-blue-100 bg-white hover:bg-blue-50/50 transition-all text-primary" 
                         onClick={handleReRunDryRun} 
                         disabled={isDryRunning}
                       >
-                        {isDryRunning ? <Loader2 className="h-4 w-4 animate-spin text-primary" /> : <RotateCcw className="h-4 w-4 text-primary" />}
+                        {isDryRunning ? <Loader2 className="h-5 w-5 animate-spin" /> : <RotateCcw className="h-5 w-5" />}
                         Re-run Validation
                       </Button>
                     </div>
