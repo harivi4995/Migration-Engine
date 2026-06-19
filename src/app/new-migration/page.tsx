@@ -47,7 +47,6 @@ export default function NewMigrationWizard() {
   const checks = [
     { label: "Source API connectivity verified", status: "PASS" },
     { label: "Resulticks schema compatibility confirmed", status: "PASS" },
-    { label: "3 unmapped custom properties - will be skipped", status: "WARN" },
     { label: "API rate limit capacity is within bounds", status: "PASS" },
   ]
 
@@ -296,7 +295,7 @@ export default function NewMigrationWizard() {
                   <div className="space-y-4">
                     <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-500 mb-6">DRY RUN SUMMARY</p>
                     <div className="p-10 bg-white rounded-3xl border border-slate-100 shadow-2xl shadow-slate-200/50">
-                      <div className="flex justify-between items-baseline mb-10 px-2">
+                      <div className="grid grid-cols-3 gap-1 items-baseline mb-10 text-center">
                         <div className="flex flex-col items-center">
                           <span className="text-3xl font-black text-slate-900 tracking-tighter">{dryRunStats.scanned.toLocaleString()}</span>
                           <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mt-1">Scanned</span>
