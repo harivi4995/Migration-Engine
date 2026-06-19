@@ -20,8 +20,8 @@ import { NewMigrationDialog } from "@/components/migrations/new-migration-dialog
 
 export default function Dashboard() {
   const stats = [
-    { label: "Total Jobs", value: "1,284", icon: BarChart3, color: "text-blue-600", bg: "bg-blue-100" },
-    { label: "Active Jobs", value: "12", icon: Activity, color: "text-accent", bg: "bg-teal-100" },
+    { label: "Total Migrations", value: "1,284", icon: BarChart3, color: "text-blue-600", bg: "bg-blue-100" },
+    { label: "Active/Running", value: "12", icon: Activity, color: "text-accent", bg: "bg-teal-100" },
     { label: "Completed", value: "1,245", icon: CheckCircle2, color: "text-green-600", bg: "bg-green-100" },
     { label: "Failed", value: "27", icon: AlertCircle, color: "text-red-600", bg: "bg-red-100" },
   ]
