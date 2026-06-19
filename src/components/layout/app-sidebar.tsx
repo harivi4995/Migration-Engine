@@ -10,7 +10,6 @@ import {
   Terminal,
   Settings,
   Database,
-  ShieldAlert,
   MapPin,
   BarChart3
 } from "lucide-react"
@@ -35,8 +34,10 @@ const navigation = {
     { name: "Dashboard", href: "/", icon: LayoutDashboard },
     { name: "Migrations", href: "/migrations", icon: TableProperties },
     { name: "Field Mapping", href: "/mapping", icon: ArrowLeftRight },
-    { name: "Audit Trail & Logs", href: "/logs", icon: ClipboardList },
+    { name: "Audit & Errors", href: "/logs", icon: ClipboardList },
+    { name: "Checkpoints", href: "/checkpoints", icon: MapPin },
     { name: "CLI Engine Console", href: "/cli", icon: Terminal },
+    { name: "Reports", href: "/reports", icon: BarChart3 },
   ],
 }
 
