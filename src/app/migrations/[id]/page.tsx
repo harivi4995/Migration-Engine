@@ -18,12 +18,14 @@ import {
   AlertCircle,
   Clock,
   Database,
-  ArrowRight
+  ArrowRight,
+  MapPin
 } from "lucide-react"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 
 export default function ExecutionPage() {
   const params = useParams()
+  const router = useRouter()
   const jobId = params.id as string
 
   const entityTotals = [
@@ -77,6 +79,9 @@ export default function ExecutionPage() {
                 </Button>
                 <Button variant="outline" className="text-destructive border-destructive/20 hover:bg-destructive/5 font-bold px-6">
                   Abort Job
+                </Button>
+                <Button variant="secondary" className="gap-2 font-bold px-6" onClick={() => router.push(`/checkpoints?jobId=${jobId}`)}>
+                  <MapPin className="h-4 w-4" /> Checkpoints
                 </Button>
                 <Button variant="secondary" className="gap-2 font-bold px-6">
                   <Eye className="h-4 w-4" /> Runtime Logs
