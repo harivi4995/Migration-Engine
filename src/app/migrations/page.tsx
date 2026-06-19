@@ -41,6 +41,20 @@ const initialMigrations = [
   { id: "MIG-2026-005", name: "Audit Log Archival", source: "MySQL", target: "S3 Cold Storage", status: "Scheduled", progress: 0, items: "0 / 5,000,000", frequency: "10,000" },
 ]
 
+export function RouteDisplay({ source, target }: { source: string, target: string }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="px-2 py-0.5 bg-slate-50 text-[10px] font-bold text-slate-700 border border-slate-200 rounded">
+        {source}
+      </span>
+      <ArrowLeftRight className="h-3 w-3 text-slate-400" />
+      <span className="px-2 py-0.5 bg-slate-50 text-[10px] font-bold text-slate-700 border border-slate-200 rounded">
+        {target}
+      </span>
+    </div>
+  )
+}
+
 export default function MigrationsPage() {
   const [searchTerm, setSearchTerm] = useState("")
   
@@ -104,11 +118,7 @@ export default function MigrationsPage() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-2 text-xs font-medium">
-                        <span className="px-1.5 py-0.5 bg-slate-100 rounded border">{job.source}</span>
-                        <ArrowLeftRight className="h-3 w-3 text-slate-400" />
-                        <span className="px-1.5 py-0.5 bg-slate-100 rounded border">{job.target}</span>
-                      </div>
+                      <RouteDisplay source={job.source} target={job.target} />
                     </TableCell>
                     <TableCell>
                       <Badge variant={

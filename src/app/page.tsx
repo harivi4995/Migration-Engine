@@ -17,6 +17,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
+import { RouteDisplay } from "./migrations/page"
 
 export default function Dashboard() {
   const stats = [
@@ -27,9 +28,9 @@ export default function Dashboard() {
   ]
 
   const recentEvents = [
-    { title: "MySQL to PostgreSQL Migration (MIG-2026-001)", status: "In Progress", progress: 68, time: "Started 14m ago" },
-    { title: "User Profile Sync (MIG-2026-002)", status: "Completed", progress: 100, time: "Finished 2h ago" },
-    { title: "Legacy ERP Data Fetch (MIG-2026-003)", status: "Failed", progress: 42, time: "Crashed 5h ago" },
+    { title: "MIG-2026-001: Core Inventory Sync", source: "AWS RDS", target: "Snowflake", status: "In Progress", progress: 68, time: "Started 14m ago" },
+    { title: "MIG-2026-002: User Profile Sync", source: "Firebase", target: "PostgreSQL", status: "Completed", progress: 100, time: "Finished 2h ago" },
+    { title: "MIG-2026-003: Legacy Sales Export", source: "CSV/S3", target: "BigQuery", status: "Failed", progress: 42, time: "Crashed 5h ago" },
   ]
 
   return (
@@ -88,9 +89,12 @@ export default function Dashboard() {
               <CardContent>
                 <div className="space-y-6">
                   {recentEvents.map((job) => (
-                    <div key={job.title} className="space-y-2">
+                    <div key={job.title} className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="font-medium text-sm">{job.title}</span>
+                        <div className="space-y-1">
+                          <span className="font-bold text-sm block">{job.title}</span>
+                          <RouteDisplay source={job.source} target={job.target} />
+                        </div>
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
                           job.status === "Completed" ? "bg-green-100 text-green-700" :
                           job.status === "Failed" ? "bg-red-100 text-red-700" :

@@ -1,4 +1,3 @@
-
 "use client"
 
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
@@ -20,11 +19,13 @@ import {
   Clock,
   Database,
   ArrowRight,
-  MapPin
+  MapPin,
+  ArrowLeftRight
 } from "lucide-react"
 import { useParams, useRouter } from "next/navigation"
 import { useState, useEffect } from "react"
 import { useToast } from "@/hooks/use-toast"
+import { RouteDisplay } from "../page"
 
 export default function ExecutionPage() {
   const params = useParams()
@@ -115,7 +116,10 @@ export default function ExecutionPage() {
         <main className="flex-1 p-8 bg-slate-50/50 space-y-8">
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold tracking-tight text-slate-900">Live Migration Execution</h2>
+              <div className="space-y-1">
+                <h2 className="text-2xl font-bold tracking-tight text-slate-900">Live Migration Execution</h2>
+                <RouteDisplay source="AWS RDS" target="Snowflake" />
+              </div>
               <div className="flex gap-2">
                 <Button 
                   className={`${isPaused ? 'bg-teal-600 hover:bg-teal-700' : 'bg-primary hover:bg-primary/90'} text-white gap-2 font-bold px-6 shadow-sm`}

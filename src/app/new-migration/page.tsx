@@ -18,7 +18,8 @@ import {
   CheckCircle2, 
   RotateCcw,
   Play,
-  Loader2
+  Loader2,
+  ArrowLeftRight
 } from "lucide-react"
 import Link from "next/link"
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
@@ -32,7 +33,8 @@ export default function NewMigrationWizard() {
   const { toast } = useToast()
   const router = useRouter()
   const [currentStep, setCurrentStep] = useState(1)
-  const [sourcePlatform, setSourcePlatform] = useState("hubspot")
+  const [sourcePlatform, setSourcePlatform] = useState("AWS RDS")
+  const [targetPlatform, setTargetPlatform] = useState("Snowflake")
   const [isDryRunning, setIsDryRunning] = useState(false)
   const [isStarting, setIsStarting] = useState(false)
   const [isTestingConnection, setIsTestingConnection] = useState(false)
@@ -46,7 +48,7 @@ export default function NewMigrationWizard() {
 
   const checks = [
     { label: "Source API connectivity verified", status: "PASS" },
-    { label: "Resulticks schema compatibility confirmed", status: "PASS" },
+    { label: "Schema compatibility confirmed", status: "PASS" },
     { label: "API rate limit capacity is within bounds", status: "PASS" },
   ]
 
@@ -56,7 +58,7 @@ export default function NewMigrationWizard() {
     setIsTestingConnection(false)
     toast({
       title: "Connection Successful",
-      description: `Successfully authenticated with ${sourcePlatform.toUpperCase()}. All endpoints are reachable.`,
+      description: `Successfully authenticated with ${sourcePlatform}. All endpoints are reachable.`,
     })
   }
 
@@ -66,7 +68,7 @@ export default function NewMigrationWizard() {
     setIsTestingTarget(false)
     toast({
       title: "Target Verified",
-      description: "Resulticks API credentials validated. Environment is ready for payload delivery.",
+      description: `${targetPlatform} credentials validated. Environment is ready for payload delivery.`,
     })
   }
 
@@ -89,34 +91,10 @@ export default function NewMigrationWizard() {
     setIsStarting(true)
     toast({
       title: "Initializing Pipeline",
-      description: "Allocating engine resources for MIG-2026-006...",
+      description: `Allocating engine resources for MIG-2026-006 (${sourcePlatform} to ${targetPlatform})...`,
     })
     await new Promise(resolve => setTimeout(resolve, 1500))
     router.push('/migrations/MIG-2026-006')
-  }
-
-  const renderAuthFields = () => {
-    switch (sourcePlatform) {
-      case "hubspot":
-        return (
-          <>
-            <div className="space-y-2">
-              <Label htmlFor="account-id" className="text-xs font-bold uppercase tracking-tight text-slate-500">Account ID / Portal ID</Label>
-              <Input id="account-id" placeholder="HS-8821-XXXX" className="bg-slate-50/50" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="app-token" className="text-xs font-bold uppercase tracking-tight text-slate-500">Private App Token</Label>
-              <Input id="app-token" type="password" placeholder="pat-na1-xxxxxxxxxxxxxxxxxxxx" className="bg-slate-50/50" />
-            </div>
-          </>
-        )
-      default:
-        return (
-          <div className="p-4 bg-slate-50 rounded-lg text-center text-xs text-slate-400 font-bold uppercase">
-            Authentication fields for {sourcePlatform}
-          </div>
-        )
-    }
   }
 
   const steps = [
@@ -184,23 +162,30 @@ export default function NewMigrationWizard() {
                 <div className="space-y-4">
                   <div className="space-y-2">
                     <Label className="text-xs font-bold uppercase text-slate-500">Migration Name</Label>
-                    <Input placeholder="HubSpot Full Migration - Q3 2026" className="bg-slate-50/50" />
+                    <Input placeholder="Inventory Sync - Q3 2026" className="bg-slate-50/50" />
                   </div>
                   <div className="space-y-2">
                     <Label className="text-xs font-bold uppercase text-slate-500">Source Platform</Label>
                     <Select value={sourcePlatform} onValueChange={setSourcePlatform}>
                       <SelectTrigger className="bg-slate-50/50">
-                        <SelectValue placeholder="Select Platform" />
+                        <SelectValue placeholder="Select Source" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="hubspot">HubSpot</SelectItem>
-                        <SelectItem value="salesforce">Salesforce</SelectItem>
-                        <SelectItem value="mysql">MySQL Database</SelectItem>
+                        <SelectItem value="AWS RDS">AWS RDS</SelectItem>
+                        <SelectItem value="Firebase">Firebase</SelectItem>
+                        <SelectItem value="CSV/S3">CSV/S3</SelectItem>
+                        <SelectItem value="MongoDB">MongoDB</SelectItem>
+                        <SelectItem value="MySQL">MySQL</SelectItem>
+                        <SelectItem value="HubSpot">HubSpot</SelectItem>
+                        <SelectItem value="Salesforce">Salesforce</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="pt-4 space-y-4">
-                    {renderAuthFields()}
+                    <div className="space-y-2">
+                      <Label htmlFor="auth-endpoint" className="text-xs font-bold uppercase tracking-tight text-slate-500">Connection Endpoint</Label>
+                      <Input id="auth-endpoint" placeholder="db-cluster-node-01.aws.internal" className="bg-slate-50/50" />
+                    </div>
                     <Button 
                       className="w-full bg-primary hover:bg-primary/90 text-white font-bold gap-2"
                       onClick={handleTestConnection}
@@ -221,12 +206,24 @@ export default function NewMigrationWizard() {
                 </div>
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase text-slate-500">Resulticks Instance URL</Label>
-                    <Input placeholder="https://app.resulticks.com/api/v2" defaultValue="https://prod-api.resulticks.io" />
+                    <Label className="text-xs font-bold uppercase text-slate-500">Target Environment</Label>
+                    <Select value={targetPlatform} onValueChange={setTargetPlatform}>
+                      <SelectTrigger className="bg-slate-50/50">
+                        <SelectValue placeholder="Select Target" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Snowflake">Snowflake</SelectItem>
+                        <SelectItem value="PostgreSQL">PostgreSQL</SelectItem>
+                        <SelectItem value="BigQuery">BigQuery</SelectItem>
+                        <SelectItem value="Redis">Redis</SelectItem>
+                        <SelectItem value="S3 Cold Storage">S3 Cold Storage</SelectItem>
+                        <SelectItem value="Resulticks">Resulticks Instance</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase text-slate-500">API Key</Label>
-                    <Input type="password" placeholder="rsk_live_xxxxxxxxxxxx" defaultValue="••••••••••••••••" />
+                    <Label className="text-xs font-bold uppercase text-slate-500">Target API Key / Secret</Label>
+                    <Input type="password" placeholder="••••••••••••••••" className="bg-slate-50/50" />
                   </div>
                    <Button 
                     className="w-full bg-primary hover:bg-primary/90 text-white font-bold gap-2"
@@ -234,7 +231,7 @@ export default function NewMigrationWizard() {
                     disabled={isTestingTarget}
                   >
                     {isTestingTarget ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckSquare className="h-4 w-4" />}
-                    Validate Resulticks Auth
+                    Validate Target Auth
                   </Button>
                 </div>
               </div>
@@ -291,6 +288,15 @@ export default function NewMigrationWizard() {
                         <span className="text-sm font-medium text-slate-600">{c.label}</span>
                       </div>
                     ))}
+                    
+                    <div className="mt-8 pt-6 border-t border-slate-100">
+                      <p className="text-[10px] font-bold uppercase text-slate-400 mb-3">Planned Route</p>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="bg-slate-50 text-slate-700 font-bold">{sourcePlatform}</Badge>
+                        <ArrowLeftRight className="h-4 w-4 text-slate-400" />
+                        <Badge variant="outline" className="bg-slate-50 text-slate-700 font-bold">{targetPlatform}</Badge>
+                      </div>
+                    </div>
                   </div>
                   <div className="space-y-4">
                     <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-500 mb-6">DRY RUN SUMMARY</p>
