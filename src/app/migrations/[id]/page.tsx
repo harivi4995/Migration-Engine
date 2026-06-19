@@ -11,7 +11,6 @@ import {
   Pause, 
   XSquare, 
   Eye, 
-  Bell, 
   User, 
   LayoutGrid,
   Activity,
@@ -69,7 +68,6 @@ export default function ExecutionPage() {
         </header>
 
         <main className="flex-1 p-8 bg-slate-50/50 space-y-8">
-          {/* Header Action Section */}
           <div className="flex items-center justify-between">
             <div className="space-y-1">
               <h2 className="text-2xl font-bold tracking-tight text-slate-900">Live Migration Execution</h2>
@@ -92,7 +90,6 @@ export default function ExecutionPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Main Progress Monitor */}
             <Card className="lg:col-span-2 border-none shadow-sm overflow-hidden">
               <CardHeader className="bg-white border-b pb-4">
                 <div className="flex items-center justify-between">
@@ -157,7 +154,6 @@ export default function ExecutionPage() {
               </CardContent>
             </Card>
 
-            {/* Side Panel: Entity Status */}
             <div className="space-y-8">
               <Card className="border-none shadow-sm bg-slate-900 text-white">
                 <CardHeader>
