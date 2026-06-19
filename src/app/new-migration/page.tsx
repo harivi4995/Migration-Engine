@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Button } from "@/components/ui/button"
@@ -48,7 +47,6 @@ export default function NewMigrationWizard() {
   const checks = [
     { label: "Source API connectivity verified", status: "PASS" },
     { label: "Resulticks schema compatibility confirmed", status: "PASS" },
-    { label: "Field mapping completeness: 94%", status: "PASS" },
     { label: "3 unmapped custom properties - will be skipped", status: "WARN" },
     { label: "API rate limit capacity is within bounds", status: "PASS" },
   ]
