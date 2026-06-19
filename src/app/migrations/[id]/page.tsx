@@ -68,24 +68,41 @@ export default function ExecutionPage() {
         </header>
 
         <main className="flex-1 p-8 bg-slate-50/50 space-y-8">
-          <div className="flex items-center justify-between">
-            <div className="space-y-1">
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
               <h2 className="text-2xl font-bold tracking-tight text-slate-900">Live Migration Execution</h2>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
-                <Clock className="h-3 w-3" />
-                Started: 10:15 AM (UTC-5) • Elapsed: 32m 14s
+              <div className="flex gap-2">
+                <Button className="bg-primary hover:bg-primary/90 text-white gap-2 font-bold px-6 shadow-sm">
+                  <Pause className="h-4 w-4 fill-current" /> Pause Pipeline
+                </Button>
+                <Button variant="outline" className="text-destructive border-destructive/20 hover:bg-destructive/5 font-bold px-6">
+                  Abort Job
+                </Button>
+                <Button variant="secondary" className="gap-2 font-bold px-6">
+                  <Eye className="h-4 w-4" /> Runtime Logs
+                </Button>
               </div>
             </div>
-            <div className="flex gap-2">
-              <Button className="bg-primary hover:bg-primary/90 text-white gap-2 font-bold px-6 shadow-sm">
-                <Pause className="h-4 w-4 fill-current" /> Pause Pipeline
-              </Button>
-              <Button variant="outline" className="text-destructive border-destructive/20 hover:bg-destructive/5 font-bold px-6">
-                Abort Job
-              </Button>
-              <Button variant="secondary" className="gap-2 font-bold px-6">
-                <Eye className="h-4 w-4" /> Runtime Logs
-              </Button>
+
+            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+              <div className="grid grid-cols-4 gap-8">
+                <div className="flex flex-col gap-1">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Current Phase</span>
+                  <span className="text-base font-bold text-slate-900">Transformation</span>
+                </div>
+                <div className="flex flex-col gap-1 border-l pl-8">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Started</span>
+                  <span className="text-base font-bold text-slate-900">10:15 AM</span>
+                </div>
+                <div className="flex flex-col gap-1 border-l pl-8">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Duration</span>
+                  <span className="text-base font-bold text-slate-900">32 min</span>
+                </div>
+                <div className="flex flex-col gap-1 border-l pl-8">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Remaining</span>
+                  <span className="text-base font-bold text-slate-900">~08 min</span>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -203,7 +220,7 @@ export default function ExecutionPage() {
                     ))}
                   </div>
                   <div className="p-4 text-center border-t">
-                    <Button variant="ghost" size="sm" className="text-[10px] font-bold text-primary gap-1 uppercase tracking-widest">
+                    <Button variant="ghost" style={{ fontSize: '10px' }} className="font-bold text-primary gap-1 uppercase tracking-widest">
                       Full Record Audit <ArrowRight className="h-3 w-3" />
                     </Button>
                   </div>
