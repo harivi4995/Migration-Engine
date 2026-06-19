@@ -11,16 +11,14 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select"
-import { Checkbox } from "@/components/ui/checkbox"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Badge } from "@/components/ui/badge"
 import { 
   ArrowLeft, 
   CheckSquare, 
-  Database, 
+  ArrowLeftRight,
   ChevronRight,
   ShieldCheck,
-  Link as LinkIcon
 } from "lucide-react"
 import Link from "next/link"
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
@@ -93,6 +91,9 @@ export default function NewMigrationWizard() {
                       <SelectItem value="hubspot">HubSpot CRM</SelectItem>
                       <SelectItem value="salesforce">Salesforce</SelectItem>
                       <SelectItem value="mysql">MySQL</SelectItem>
+                      <SelectItem value="marketo">Marketo</SelectItem>
+                      <SelectItem value="sfmc">Salesforce Marketing Cloud</SelectItem>
+                      <SelectItem value="mailchimp">Mailchimp</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -100,17 +101,17 @@ export default function NewMigrationWizard() {
                 <div className="pt-4 space-y-4">
                   <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
                     <div className="flex-1 h-px bg-slate-100" />
-                    HubSpot Authentication
+                    Authentication Details
                     <div className="flex-1 h-px bg-slate-100" />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="account-id" className="text-xs font-bold uppercase tracking-tight text-slate-500">Account ID</Label>
+                    <Label htmlFor="account-id" className="text-xs font-bold uppercase tracking-tight text-slate-500">Account ID / Endpoint</Label>
                     <Input id="account-id" placeholder="HS-8821-XXXX" className="bg-slate-50/50" />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="app-token" className="text-xs font-bold uppercase tracking-tight text-slate-500">Private App Token</Label>
+                    <Label htmlFor="app-token" className="text-xs font-bold uppercase tracking-tight text-slate-500">Private App Token / API Key</Label>
                     <Input id="app-token" placeholder="pat-na1-xxxxxxxxxxxxxxxxxxxx" className="bg-slate-50/50" />
                   </div>
 
@@ -119,27 +120,8 @@ export default function NewMigrationWizard() {
                   </Button>
 
                   <Badge className="w-full justify-center bg-teal-500 hover:bg-teal-600 text-white py-1.5 border-none font-bold text-xs">
-                    Connected - 14,230 Contacts found
+                    Connected - Valid Credentials
                   </Badge>
-                </div>
-
-                <div className="pt-8 space-y-4">
-                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                    Future Sources (extensibility)
-                  </div>
-                  <div className="grid gap-3">
-                    {["Marketo", "Salesforce Marketing Cloud", "Mailchimp"].map((source) => (
-                      <div key={source} className="flex items-center space-x-2">
-                        <Checkbox id={source.toLowerCase().replace(/\s/g, "-")} />
-                        <label
-                          htmlFor={source.toLowerCase().replace(/\s/g, "-")}
-                          className="text-sm font-semibold text-slate-600 cursor-pointer"
-                        >
-                          {source}
-                        </label>
-                      </div>
-                    ))}
-                  </div>
                 </div>
               </div>
             </div>
@@ -215,8 +197,8 @@ export default function NewMigrationWizard() {
 
           {/* Footer Actions */}
           <div className="pt-10 flex justify-end gap-4 border-t">
-            <Button variant="ghost" className="bg-indigo-500 text-white hover:bg-indigo-600 px-8 font-bold">
-              Cancel
+            <Button variant="ghost" className="bg-indigo-500 text-white hover:bg-indigo-600 px-8 font-bold" asChild>
+              <Link href="/">Cancel</Link>
             </Button>
             <Button className="bg-primary hover:bg-primary/90 text-white px-8 font-bold">
               Next: Entity Selection
