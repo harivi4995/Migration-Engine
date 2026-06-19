@@ -16,18 +16,18 @@ import {
   ArrowLeft, 
   CheckSquare, 
   ChevronRight,
-  ShieldCheck,
   Database as DatabaseIcon,
-  Lock,
-  Globe,
-  Key
+  ShieldCheck,
+  CheckCircle2
 } from "lucide-react"
 import Link from "next/link"
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { useState } from "react"
+import { cn } from "@/lib/utils"
 
 export default function NewMigrationWizard() {
+  const [currentStep, setCurrentStep] = useState(1)
   const [sourcePlatform, setSourcePlatform] = useState("hubspot")
 
   const renderAuthFields = () => {
@@ -140,6 +140,13 @@ export default function NewMigrationWizard() {
     }
   }
 
+  const steps = [
+    { num: 1, label: "Source Config" },
+    { num: 2, label: "Target Config" },
+    { num: 3, label: "Entity Selection" },
+    { num: 4, label: "Validate & Dry Run" },
+  ]
+
   return (
     <SidebarProvider>
       <AppSidebar />
@@ -154,158 +161,174 @@ export default function NewMigrationWizard() {
           <div className="w-[140px]" />
         </header>
 
-        <main className="flex-1 p-8 max-w-6xl mx-auto w-full space-y-10">
+        <main className="flex-1 p-8 max-w-4xl mx-auto w-full space-y-10">
           <div className="flex items-center justify-between px-4">
-            {[
-              { num: 1, label: "Source Config", active: true },
-              { num: 2, label: "Target Config", active: true },
-              { num: 3, label: "Entity Selection", active: false },
-              { num: 4, label: "Validate & Dry Run", active: false },
-            ].map((step, i, arr) => (
+            {steps.map((step, i) => (
               <div key={step.label} className="flex items-center flex-1 last:flex-none">
                 <div className="flex items-center gap-2">
-                  <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold border-2 ${
-                    step.active ? "bg-primary border-primary text-white" : "border-slate-300 text-slate-400"
-                  }`}>
-                    {step.num}
+                  <div className={cn(
+                    "h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-colors",
+                    step.num === currentStep ? "bg-primary border-primary text-white" : 
+                    step.num < currentStep ? "bg-teal-500 border-teal-500 text-white" :
+                    "border-slate-300 text-slate-400"
+                  )}>
+                    {step.num < currentStep ? <CheckCircle2 className="h-5 w-5" /> : step.num}
                   </div>
-                  <span className={`text-xs font-bold uppercase tracking-wider ${
-                    step.active ? "text-slate-800" : "text-slate-400"
-                  }`}>
+                  <span className={cn(
+                    "text-xs font-bold uppercase tracking-wider transition-colors",
+                    step.num <= currentStep ? "text-slate-800" : "text-slate-400"
+                  )}>
                     {step.label}
                   </span>
                 </div>
-                {i < arr.length - 1 && (
+                {i < steps.length - 1 && (
                   <div className="flex-1 h-px bg-slate-200 mx-6" />
                 )}
               </div>
             ))}
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 pt-4">
-            <div className="space-y-6">
-              <div className="pb-2 border-b-2 border-slate-100">
-                <h2 className="text-lg font-bold text-slate-800">Step 1 - Source Configuration</h2>
-              </div>
-
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="migration-name" className="text-xs font-bold uppercase tracking-tight text-slate-500">Migration Name</Label>
-                  <Input id="migration-name" placeholder="HubSpot Full Migration - June 2025" className="bg-slate-50/50" />
+          <div className="pt-4 min-h-[400px]">
+            {currentStep === 1 && (
+              <div className="space-y-6 max-w-2xl mx-auto animate-in fade-in slide-in-from-right-4 duration-500">
+                <div className="pb-2 border-b-2 border-slate-100">
+                  <h2 className="text-lg font-bold text-slate-800">Step 1 - Source Configuration</h2>
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="source-platform" className="text-xs font-bold uppercase tracking-tight text-slate-500">Source Platform</Label>
-                  <Select value={sourcePlatform} onValueChange={setSourcePlatform}>
-                    <SelectTrigger id="source-platform" className="bg-slate-50/50">
-                      <SelectValue placeholder="Select Platform" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="hubspot">HubSpot CRM</SelectItem>
-                      <SelectItem value="salesforce">Salesforce</SelectItem>
-                      <SelectItem value="mysql">MySQL Database</SelectItem>
-                      <SelectItem value="marketo">Marketo</SelectItem>
-                      <SelectItem value="sfmc">Salesforce Marketing Cloud</SelectItem>
-                      <SelectItem value="mailchimp">Mailchimp</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="pt-4 space-y-4">
-                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                    <div className="flex-1 h-px bg-slate-100" />
-                    Authentication Details
-                    <div className="flex-1 h-px bg-slate-100" />
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="migration-name" className="text-xs font-bold uppercase tracking-tight text-slate-500">Migration Name</Label>
+                    <Input id="migration-name" placeholder="HubSpot Full Migration - June 2025" className="bg-slate-50/50" />
                   </div>
 
-                  {renderAuthFields()}
+                  <div className="space-y-2">
+                    <Label htmlFor="source-platform" className="text-xs font-bold uppercase tracking-tight text-slate-500">Source Platform</Label>
+                    <Select value={sourcePlatform} onValueChange={setSourcePlatform}>
+                      <SelectTrigger id="source-platform" className="bg-slate-50/50">
+                        <SelectValue placeholder="Select Platform" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="hubspot">HubSpot CRM</SelectItem>
+                        <SelectItem value="salesforce">Salesforce</SelectItem>
+                        <SelectItem value="mysql">MySQL Database</SelectItem>
+                        <SelectItem value="marketo">Marketo</SelectItem>
+                        <SelectItem value="sfmc">Salesforce Marketing Cloud</SelectItem>
+                        <SelectItem value="mailchimp">Mailchimp</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="pt-4 space-y-4">
+                    <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                      <div className="flex-1 h-px bg-slate-100" />
+                      Authentication Details
+                      <div className="flex-1 h-px bg-slate-100" />
+                    </div>
+
+                    {renderAuthFields()}
+
+                    <Button className="w-full bg-primary hover:bg-primary/90 text-white font-bold gap-2">
+                      <CheckSquare className="h-4 w-4" /> Test Connection
+                    </Button>
+
+                    <Badge className="w-full justify-center bg-teal-500 hover:bg-teal-600 text-white py-1.5 border-none font-bold text-xs">
+                      Connected - Valid Credentials
+                    </Badge>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {currentStep === 2 && (
+              <div className="space-y-6 max-w-2xl mx-auto animate-in fade-in slide-in-from-right-4 duration-500">
+                <div className="pb-2 border-b-2 border-slate-100">
+                  <h2 className="text-lg font-bold text-slate-800">Step 2 - Target Configuration</h2>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="target-url" className="text-xs font-bold uppercase tracking-tight text-slate-500">Resulticks Instance URL</Label>
+                    <Input id="target-url" placeholder="https://app.resulticks.com/api/v2" className="bg-slate-50/50" />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="api-key" className="text-xs font-bold uppercase tracking-tight text-slate-500">API Key</Label>
+                    <Input id="api-key" type="password" placeholder="rsk_live_xxxxxxxxxxxx" className="bg-slate-50/50" />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="org-id" className="text-xs font-bold uppercase tracking-tight text-slate-500">Organisation ID</Label>
+                    <Input id="org-id" placeholder="ORG-7734" className="bg-slate-50/50" />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="target-env" className="text-xs font-bold uppercase tracking-tight text-slate-500">Target Environment</Label>
+                    <Select defaultValue="production">
+                      <SelectTrigger id="target-env" className="bg-slate-50/50">
+                        <SelectValue placeholder="Select Environment" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="production">Production</SelectItem>
+                        <SelectItem value="staging">Staging</SelectItem>
+                        <SelectItem value="development">Development</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
 
                   <Button className="w-full bg-primary hover:bg-primary/90 text-white font-bold gap-2">
-                    <CheckSquare className="h-4 w-4" /> Test Connection
+                    <CheckSquare className="h-4 w-4" /> Validate Resulticks Auth
                   </Button>
 
                   <Badge className="w-full justify-center bg-teal-500 hover:bg-teal-600 text-white py-1.5 border-none font-bold text-xs">
-                    Connected - Valid Credentials
+                    Authenticated - Org: Acme Corp
                   </Badge>
-                </div>
-              </div>
-            </div>
 
-            <div className="space-y-6">
-              <div className="pb-2 border-b-2 border-slate-100">
-                <h2 className="text-lg font-bold text-slate-800">Step 2 - Target Configuration</h2>
-              </div>
-
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="target-url" className="text-xs font-bold uppercase tracking-tight text-slate-500">Resulticks Instance URL</Label>
-                  <Input id="target-url" placeholder="https://app.resulticks.com/api/v2" className="bg-slate-50/50" />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="api-key" className="text-xs font-bold uppercase tracking-tight text-slate-500">API Key</Label>
-                  <Input id="api-key" type="password" placeholder="rsk_live_xxxxxxxxxxxx" className="bg-slate-50/50" />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="org-id" className="text-xs font-bold uppercase tracking-tight text-slate-500">Organisation ID</Label>
-                  <Input id="org-id" placeholder="ORG-7734" className="bg-slate-50/50" />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="target-env" className="text-xs font-bold uppercase tracking-tight text-slate-500">Target Environment</Label>
-                  <Select defaultValue="production">
-                    <SelectTrigger id="target-env" className="bg-slate-50/50">
-                      <SelectValue placeholder="Select Environment" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="production">Production</SelectItem>
-                      <SelectItem value="staging">Staging</SelectItem>
-                      <SelectItem value="development">Development</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <Button className="w-full bg-primary hover:bg-primary/90 text-white font-bold gap-2">
-                  <CheckSquare className="h-4 w-4" /> Validate Resulticks Auth
-                </Button>
-
-                <Badge className="w-full justify-center bg-teal-500 hover:bg-teal-600 text-white py-1.5 border-none font-bold text-xs">
-                  Authenticated - Org: Acme Corp
-                </Badge>
-
-                <div className="pt-6 space-y-4">
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400 text-center">
-                    Conflict Resolution Strategy
-                  </div>
-                  <RadioGroup defaultValue="skip">
-                    <div className="space-y-3">
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="skip" id="skip" />
-                        <Label htmlFor="skip" className="text-sm font-semibold text-slate-600">Skip duplicates (recommended)</Label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="overwrite" id="overwrite" />
-                        <Label htmlFor="overwrite" className="text-sm font-semibold text-slate-600">Overwrite existing records</Label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="suffix" id="suffix" />
-                        <Label htmlFor="suffix" className="text-sm font-semibold text-slate-600">Create new with suffix</Label>
-                      </div>
+                  <div className="pt-6 space-y-4">
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400 text-center">
+                      Conflict Resolution Strategy
                     </div>
-                  </RadioGroup>
+                    <RadioGroup defaultValue="skip">
+                      <div className="space-y-3">
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="skip" id="skip" />
+                          <Label htmlFor="skip" className="text-sm font-semibold text-slate-600">Skip duplicates (recommended)</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="overwrite" id="overwrite" />
+                          <Label htmlFor="overwrite" className="text-sm font-semibold text-slate-600">Overwrite existing records</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="suffix" id="suffix" />
+                          <Label htmlFor="suffix" className="text-sm font-semibold text-slate-600">Create new with suffix</Label>
+                        </div>
+                      </div>
+                    </RadioGroup>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
 
           <div className="pt-10 flex justify-end gap-4 border-t">
-            <Button variant="ghost" className="bg-indigo-500 text-white hover:bg-indigo-600 px-8 font-bold" asChild>
-              <Link href="/">Cancel</Link>
-            </Button>
-            <Button className="bg-primary hover:bg-primary/90 text-white px-8 font-bold">
-              Next: Entity Selection
-            </Button>
+            {currentStep === 1 ? (
+              <Button variant="ghost" className="bg-indigo-500 text-white hover:bg-indigo-600 px-8 font-bold" asChild>
+                <Link href="/">Cancel</Link>
+              </Button>
+            ) : (
+              <Button variant="ghost" className="bg-slate-200 text-slate-700 hover:bg-slate-300 px-8 font-bold" onClick={() => setCurrentStep(1)}>
+                Back: Source Config
+              </Button>
+            )}
+            
+            {currentStep === 1 ? (
+              <Button className="bg-primary hover:bg-primary/90 text-white px-8 font-bold" onClick={() => setCurrentStep(2)}>
+                Next: Target Config
+              </Button>
+            ) : (
+              <Button className="bg-primary hover:bg-primary/90 text-white px-8 font-bold">
+                Next: Entity Selection
+              </Button>
+            )}
           </div>
         </main>
       </SidebarInset>
