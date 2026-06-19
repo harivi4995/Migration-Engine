@@ -1,3 +1,4 @@
+
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -12,11 +13,11 @@ import {
   ShieldCheck, 
   Cpu, 
   Globe,
-  Terminal
+  Terminal,
+  Plus
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { NewMigrationDialog } from "@/components/migrations/new-migration-dialog"
 
 export default function Dashboard() {
   const stats = [
@@ -40,7 +41,14 @@ export default function Dashboard() {
           <SidebarTrigger />
           <h1 className="text-xl font-bold font-headline tracking-tight text-slate-800">Migration Dashboard</h1>
           <div className="ml-auto">
-            <NewMigrationDialog />
+            <Button className="bg-primary hover:bg-primary/90 text-white font-semibold gap-2 h-9" asChild>
+              <Link href="/new-migration">
+                <div className="bg-white/20 p-0.5 rounded-sm border border-white/10 flex items-center justify-center">
+                  <Plus className="h-3.5 w-3.5 stroke-[3px]" />
+                </div>
+                New Migration
+              </Link>
+            </Button>
           </div>
         </header>
         
@@ -115,7 +123,7 @@ export default function Dashboard() {
 
             <Card className="md:col-span-3 border-none shadow-sm bg-slate-900 text-white">
               <CardHeader>
-                <CardTitle className="font-headline text-lg">System Health & Performance</CardTitle>
+                <CardTitle className="font-headline text-lg text-white">System Performance & Health</CardTitle>
                 <CardDescription className="text-slate-400">Core engine metrics for mfe-node-01</CardDescription>
               </CardHeader>
               <CardContent className="space-y-5">

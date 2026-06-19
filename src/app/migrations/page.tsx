@@ -1,3 +1,4 @@
+
 "use client"
 
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
@@ -20,7 +21,8 @@ import {
   Square, 
   RotateCcw,
   FileSearch,
-  ArrowLeftRight
+  ArrowLeftRight,
+  Plus
 } from "lucide-react"
 import { useState } from "react"
 import { 
@@ -29,7 +31,7 @@ import {
   DropdownMenuItem, 
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu"
-import { NewMigrationDialog } from "@/components/migrations/new-migration-dialog"
+import Link from "next/link"
 
 const initialMigrations = [
   { id: "JOB-721", name: "Core Inventory Sync", source: "AWS RDS", target: "Snowflake", status: "Active", progress: 45, items: "12,400 / 25,000" },
@@ -55,7 +57,14 @@ export default function MigrationsPage() {
           <SidebarTrigger />
           <h1 className="text-xl font-bold font-headline tracking-tight text-slate-800">Migration Dashboard</h1>
           <div className="ml-auto">
-            <NewMigrationDialog />
+            <Button className="bg-primary hover:bg-primary/90 text-white font-semibold gap-2 h-9" asChild>
+              <Link href="/new-migration">
+                <div className="bg-white/20 p-0.5 rounded-sm border border-white/10 flex items-center justify-center">
+                  <Plus className="h-3.5 w-3.5 stroke-[3px]" />
+                </div>
+                New Migration
+              </Link>
+            </Button>
           </div>
         </header>
         
