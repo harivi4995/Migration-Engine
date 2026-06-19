@@ -1,4 +1,3 @@
-
 "use client"
 
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
@@ -153,7 +152,7 @@ function CheckpointContent() {
         <div className="flex items-center justify-center gap-4 pt-6">
           <Button className="bg-indigo-500 hover:bg-indigo-600 text-white font-bold px-8 py-6 gap-2 text-sm shadow-md">
             <History className="h-4 w-4" /> Resume from Last Checkpoint
-          </History>
+          </Button>
           <Button variant="destructive" className="bg-red-500 hover:bg-red-600 text-white font-bold px-8 py-6 text-sm shadow-md">
             Rollback to Checkpoint
           </Button>
