@@ -7,10 +7,9 @@ import {
   ArrowLeftRight,
   ClipboardList,
   Terminal,
-  ShieldAlert,
   Settings,
   Database,
-  Search
+  Activity
 } from "lucide-react"
 
 import {
@@ -35,7 +34,7 @@ const navigation = {
     { name: "Field Mapping", href: "/mapping", icon: ArrowLeftRight },
   ],
   tools: [
-    { name: "Troubleshooting", href: "/troubleshoot", icon: ShieldAlert },
+    { name: "System Health", href: "/health", icon: Activity },
     { name: "Audit Trail", href: "/logs", icon: ClipboardList },
     { name: "CLI Console", href: "/cli", icon: Terminal },
   ],

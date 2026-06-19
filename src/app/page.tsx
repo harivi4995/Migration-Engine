@@ -6,10 +6,13 @@ import {
   CheckCircle2, 
   AlertCircle, 
   BarChart3, 
-  TrendingUp,
-  Clock,
-  ArrowRight,
-  ShieldAlert
+  TrendingUp, 
+  Clock, 
+  ArrowRight, 
+  ShieldCheck, 
+  Cpu, 
+  Globe,
+  Terminal
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
@@ -44,7 +47,6 @@ export default function Dashboard() {
         </header>
         
         <main className="flex-1 space-y-6 p-8">
-          {/* Quick Stats Grid */}
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {stats.map((stat) => (
               <Card key={stat.label} className="border-none shadow-sm overflow-hidden group">
@@ -66,7 +68,6 @@ export default function Dashboard() {
           </div>
 
           <div className="grid gap-6 md:grid-cols-7">
-            {/* Real-time Status Area */}
             <Card className="md:col-span-4 border-none shadow-sm">
               <CardHeader>
                 <div className="flex items-center justify-between">
@@ -74,11 +75,9 @@ export default function Dashboard() {
                     <CardTitle className="font-headline">Active Migration Monitors</CardTitle>
                     <CardDescription>Real-time throughput and progress monitoring</CardDescription>
                   </div>
-                  <Button variant="outline" size="sm" asChild>
-                    <Link href="/migrations" className="gap-2">
-                      View all <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  </Button>
+                  <Link href="/migrations" className="text-xs font-bold text-primary flex items-center gap-1 hover:underline uppercase tracking-widest">
+                    View all <ArrowRight className="h-3 w-3" />
+                  </Link>
                 </div>
               </CardHeader>
               <CardContent>
@@ -116,27 +115,53 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
-            {/* Quick Actions / Info Card */}
-            <Card className="md:col-span-3 border-none shadow-sm bg-primary text-primary-foreground">
+            <Card className="md:col-span-3 border-none shadow-sm bg-slate-900 text-white">
               <CardHeader>
-                <CardTitle className="font-headline">System Intelligence</CardTitle>
-                <CardDescription className="text-primary-foreground/70">Automatic anomaly detection enabled</CardDescription>
+                <CardTitle className="font-headline text-lg">System Health & Performance</CardTitle>
+                <CardDescription className="text-slate-400">Core engine metrics for mfe-node-01</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="p-4 bg-white/10 rounded-lg border border-white/10">
-                  <h4 className="font-semibold text-sm mb-1 flex items-center gap-2">
-                    <ShieldAlert className="h-4 w-4" /> Potential Bottleneck
-                  </h4>
-                  <p className="text-xs text-white/80 leading-relaxed">
-                    Detected high latency on PostgreSQL Target Destination in region us-east-1. Automating fallback procedure.
-                  </p>
+              <CardContent className="space-y-5">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="p-3 bg-white/5 rounded-lg border border-white/10">
+                    <div className="flex items-center gap-2 text-slate-400 mb-1">
+                      <Cpu className="h-3.5 w-3.5" />
+                      <span className="text-[10px] font-bold uppercase tracking-widest">CPU Load</span>
+                    </div>
+                    <div className="text-xl font-bold">12.4%</div>
+                  </div>
+                  <div className="p-3 bg-white/5 rounded-lg border border-white/10">
+                    <div className="flex items-center gap-2 text-slate-400 mb-1">
+                      <Activity className="h-3.5 w-3.5" />
+                      <span className="text-[10px] font-bold uppercase tracking-widest">Latency</span>
+                    </div>
+                    <div className="text-xl font-bold">4ms</div>
+                  </div>
+                  <div className="p-3 bg-white/5 rounded-lg border border-white/10">
+                    <div className="flex items-center gap-2 text-slate-400 mb-1">
+                      <Globe className="h-3.5 w-3.5" />
+                      <span className="text-[10px] font-bold uppercase tracking-widest">Throughput</span>
+                    </div>
+                    <div className="text-xl font-bold">2.4 GB/s</div>
+                  </div>
+                  <div className="p-3 bg-white/5 rounded-lg border border-white/10">
+                    <div className="flex items-center gap-2 text-slate-400 mb-1">
+                      <ShieldCheck className="h-3.5 w-3.5 text-green-500" />
+                      <span className="text-[10px] font-bold uppercase tracking-widest">Uptime</span>
+                    </div>
+                    <div className="text-xl font-bold">99.99%</div>
+                  </div>
                 </div>
-                <div className="space-y-2 pt-4">
-                  <Button variant="secondary" className="w-full justify-start font-medium" asChild>
-                    <Link href="/troubleshoot">Launch AI Troubleshooter</Link>
+                
+                <div className="pt-2 space-y-2">
+                  <Button variant="outline" className="w-full bg-transparent border-white/10 hover:bg-white/5 hover:text-white justify-between font-bold text-xs" asChild>
+                    <Link href="/logs">
+                      View System Logs <ArrowRight className="h-3 w-3" />
+                    </Link>
                   </Button>
-                  <Button variant="outline" className="w-full justify-start bg-transparent border-white/20 hover:bg-white/10 text-white font-medium">
-                    Configure Data Rules
+                  <Button variant="outline" className="w-full bg-transparent border-white/10 hover:bg-white/5 hover:text-white justify-between font-bold text-xs" asChild>
+                    <Link href="/cli">
+                      Launch CLI Console <Terminal className="h-3 w-3" />
+                    </Link>
                   </Button>
                 </div>
               </CardContent>
