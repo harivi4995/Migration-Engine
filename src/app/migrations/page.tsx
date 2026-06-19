@@ -17,10 +17,10 @@ import { Input } from "@/components/ui/input"
 import { 
   Search, 
   MoreHorizontal, 
-  Play, 
   Square, 
   RotateCcw,
-  FileSearch
+  FileSearch,
+  ArrowLeftRight
 } from "lucide-react"
 import { useState } from "react"
 import { 
@@ -29,6 +29,7 @@ import {
   DropdownMenuItem, 
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu"
+import { NewMigrationDialog } from "@/components/migrations/new-migration-dialog"
 
 const initialMigrations = [
   { id: "JOB-721", name: "Core Inventory Sync", source: "AWS RDS", target: "Snowflake", status: "Active", progress: 45, items: "12,400 / 25,000" },
@@ -52,7 +53,10 @@ export default function MigrationsPage() {
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-2 border-b px-6 bg-white shadow-sm">
           <SidebarTrigger />
-          <h1 className="text-xl font-bold font-headline tracking-tight">Migration Management</h1>
+          <h1 className="text-xl font-bold font-headline tracking-tight text-slate-800">Migration Dashboard</h1>
+          <div className="ml-auto">
+            <NewMigrationDialog />
+          </div>
         </header>
         
         <main className="flex-1 p-8 space-y-6">
@@ -65,11 +69,6 @@ export default function MigrationsPage() {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
-            </div>
-            <div className="flex gap-2 w-full md:w-auto">
-              <Button className="flex-1 md:flex-none gap-2 font-medium">
-                <Play className="h-4 w-4" /> New Migration
-              </Button>
             </div>
           </div>
 

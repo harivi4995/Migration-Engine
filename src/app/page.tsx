@@ -16,6 +16,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
+import { NewMigrationDialog } from "@/components/migrations/new-migration-dialog"
 
 export default function Dashboard() {
   const stats = [
@@ -37,12 +38,9 @@ export default function Dashboard() {
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-2 border-b px-6 bg-white shadow-sm">
           <SidebarTrigger />
-          <h1 className="text-xl font-bold font-headline tracking-tight">Live Migration Dashboard</h1>
-          <div className="ml-auto flex items-center gap-4">
-            <span className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse"></span>
-              Engine Online
-            </span>
+          <h1 className="text-xl font-bold font-headline tracking-tight text-slate-800">Migration Dashboard</h1>
+          <div className="ml-auto">
+            <NewMigrationDialog />
           </div>
         </header>
         
