@@ -11,7 +11,8 @@ import {
   Settings,
   Database,
   MapPin,
-  BarChart3
+  BarChart3,
+  Zap
 } from "lucide-react"
 
 import {
@@ -34,10 +35,11 @@ const navigation = {
     { name: "Dashboard", href: "/", icon: LayoutDashboard },
     { name: "Migrations", href: "/migrations", icon: TableProperties },
     { name: "Field Mapping", href: "/mapping", icon: ArrowLeftRight },
-    { name: "Audit & Errors", href: "/logs", icon: ClipboardList },
     { name: "Checkpoints", href: "/checkpoints", icon: MapPin },
-    { name: "CLI Engine Console", href: "/cli", icon: Terminal },
+    { name: "Audit & Logs", href: "/logs", icon: ClipboardList },
     { name: "Reports", href: "/reports", icon: BarChart3 },
+    { name: "CLI Console", href: "/cli", icon: Terminal },
+    { name: "AI Troubleshoot", href: "/troubleshoot", icon: Zap },
   ],
 }
 
@@ -82,9 +84,11 @@ export function AppSidebar() {
       <SidebarFooter className="p-4">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton className="hover:bg-sidebar-accent">
-              <Settings className="h-4 w-4" />
-              <span className="font-medium group-data-[collapsible=icon]:hidden">Settings</span>
+            <SidebarMenuButton asChild isActive={pathname === '/settings'} className="hover:bg-sidebar-accent">
+              <Link href="/settings">
+                <Settings className="h-4 w-4" />
+                <span className="font-medium group-data-[collapsible=icon]:hidden">Settings</span>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
