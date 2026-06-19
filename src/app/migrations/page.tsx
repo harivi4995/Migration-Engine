@@ -22,7 +22,8 @@ import {
   RotateCcw,
   FileSearch,
   ArrowLeftRight,
-  Plus
+  Plus,
+  MapPin
 } from "lucide-react"
 import { useState } from "react"
 import { 
@@ -140,6 +141,11 @@ export default function MigrationsPage() {
                           <DropdownMenuItem className="gap-2" asChild>
                             <Link href={`/migrations/${job.id}`}>
                               <FileSearch className="h-4 w-4" /> View Details
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem className="gap-2" asChild>
+                            <Link href="/checkpoints">
+                              <MapPin className="h-4 w-4" /> Manage Checkpoints
                             </Link>
                           </DropdownMenuItem>
                           <DropdownMenuItem className="gap-2">
