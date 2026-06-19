@@ -40,16 +40,17 @@ export default function NewMigrationWizard() {
   
   const [dryRunStats, setDryRunStats] = useState({
     scanned: 28065,
-    ready: 27841,
-    warnings: 224
+    ready: 27845,
+    warnings: 220
   })
-  const [checks] = useState([
+
+  const checks = [
     { label: "Source API connectivity verified", status: "PASS" },
     { label: "Resulticks schema compatibility confirmed", status: "PASS" },
     { label: "Field mapping completeness: 94%", status: "PASS" },
     { label: "3 unmapped custom properties - will be skipped", status: "WARN" },
     { label: "API rate limit capacity is within bounds", status: "PASS" },
-  ])
+  ]
 
   const handleTestConnection = async () => {
     setIsTestingConnection(true)
@@ -128,11 +129,11 @@ export default function NewMigrationWizard() {
   ]
 
   const entities = [
-    { id: "email", label: "Email Templates", records: 125 },
-    { id: "lists", label: "Marketing Lists", records: 48 },
-    { id: "automation", label: "Automation Workflows", records: 16 },
-    { id: "landing", label: "Landing Pages", records: 22 },
-    { id: "forms", label: "Forms", records: 12 },
+    { id: "email", label: "Email Templates", records: 12500 },
+    { id: "lists", label: "Marketing Lists", records: 8400 },
+    { id: "automation", label: "Automation Workflows", records: 2100 },
+    { id: "landing", label: "Landing Pages", records: 3500 },
+    { id: "forms", label: "Forms", records: 1565 },
   ]
 
   return (
@@ -252,7 +253,7 @@ export default function NewMigrationWizard() {
                       {entities.map(e => (
                         <div key={e.id} className="flex items-center gap-3">
                           <Checkbox id={e.id} defaultChecked />
-                          <Label htmlFor={e.id} className="text-sm font-medium">{e.label} ({e.records} recs)</Label>
+                          <Label htmlFor={e.id} className="text-sm font-medium">{e.label} ({e.records.toLocaleString()} recs)</Label>
                         </div>
                       ))}
                    </div>
@@ -278,35 +279,45 @@ export default function NewMigrationWizard() {
                 <div className="pb-2 border-b-2 border-slate-100">
                   <h2 className="text-lg font-bold text-slate-800">Step 4 - Validation & Dry Run</h2>
                 </div>
-                <div className="grid grid-cols-2 gap-12">
+                <div className="grid grid-cols-2 gap-12 items-start">
                   <div className="space-y-4">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Pre-flight Results</p>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-500 mb-6">PRE-FLIGHT RESULTS</p>
                     {checks.map((c, i) => (
-                      <div key={i} className="flex items-center gap-2">
-                        <Badge className={c.status === 'PASS' ? 'bg-teal-500' : 'bg-amber-500'}>{c.status}</Badge>
-                        <span className="text-xs font-medium text-slate-600">{c.label}</span>
+                      <div key={i} className="flex items-center gap-4">
+                        <Badge className={cn(
+                          "px-4 py-1 text-[10px] font-black tracking-wider uppercase rounded-full border-none min-w-[60px] flex justify-center",
+                          c.status === 'PASS' ? 'bg-teal-500 text-white' : 'bg-amber-500 text-white'
+                        )}>
+                          {c.status}
+                        </Badge>
+                        <span className="text-sm font-medium text-slate-600">{c.label}</span>
                       </div>
                     ))}
                   </div>
-                  <div className="space-y-6">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Dry Run Summary</p>
-                    <div className="p-6 bg-slate-50 rounded-xl border border-slate-200">
-                      <div className="grid grid-cols-3 gap-4 text-center">
-                        <div>
-                          <p className="text-xl font-bold">{dryRunStats.scanned.toLocaleString()}</p>
-                          <p className="text-[8px] font-bold uppercase text-slate-400">Scanned</p>
+                  <div className="space-y-4">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-500 mb-6">DRY RUN SUMMARY</p>
+                    <div className="p-8 bg-white rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/50">
+                      <div className="grid grid-cols-3 gap-8 text-center items-end">
+                        <div className="space-y-2">
+                          <p className="text-3xl font-black text-slate-900 tracking-tight">{dryRunStats.scanned.toLocaleString()}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Scanned</p>
                         </div>
-                        <div>
-                          <p className="text-xl font-bold text-teal-600">{dryRunStats.ready.toLocaleString()}</p>
-                          <p className="text-[8px] font-bold uppercase text-slate-400">Ready</p>
+                        <div className="space-y-2">
+                          <p className="text-3xl font-black text-teal-600 tracking-tight">{dryRunStats.ready.toLocaleString()}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Ready</p>
                         </div>
-                        <div>
-                          <p className="text-xl font-bold text-amber-600">{dryRunStats.warnings.toLocaleString()}</p>
-                          <p className="text-[8px] font-bold uppercase text-slate-400">Warnings</p>
+                        <div className="space-y-2">
+                          <p className="text-3xl font-black text-amber-600 tracking-tight">{dryRunStats.warnings.toLocaleString()}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Warnings</p>
                         </div>
                       </div>
-                      <Button variant="outline" size="sm" className="w-full mt-6 gap-2 font-bold" onClick={handleReRunDryRun} disabled={isDryRunning}>
-                        {isDryRunning ? <Loader2 className="h-3 w-3 animate-spin" /> : <RotateCcw className="h-3 w-3" />}
+                      <Button 
+                        variant="outline" 
+                        className="w-full mt-10 gap-3 font-bold py-6 rounded-xl border-slate-100 bg-slate-50/50 hover:bg-slate-100/80 transition-all" 
+                        onClick={handleReRunDryRun} 
+                        disabled={isDryRunning}
+                      >
+                        {isDryRunning ? <Loader2 className="h-4 w-4 animate-spin text-primary" /> : <RotateCcw className="h-4 w-4 text-primary" />}
                         Re-run Validation
                       </Button>
                     </div>
