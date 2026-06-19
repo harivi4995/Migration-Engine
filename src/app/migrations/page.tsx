@@ -34,7 +34,7 @@ import {
 import Link from "next/link"
 
 const initialMigrations = [
-  { id: "JOB-721", name: "Core Inventory Sync", source: "AWS RDS", target: "Snowflake", status: "Active", progress: 45, items: "12,400 / 25,000" },
+  { id: "MIG-2026-001", name: "Core Inventory Sync", source: "AWS RDS", target: "Snowflake", status: "Active", progress: 45, items: "12,400 / 25,000" },
   { id: "JOB-720", name: "Customer Auth Migration", source: "Firebase", target: "PostgreSQL", status: "Completed", progress: 100, items: "8,922 / 8,922" },
   { id: "JOB-719", name: "Legacy Sales Export", source: "CSV/S3", target: "BigQuery", status: "Failed", progress: 12, items: "1,200 / 10,000" },
   { id: "JOB-718", name: "Image Metadata Port", source: "MongoDB", target: "Redis", status: "Active", progress: 78, items: "155,000 / 200,000" },
@@ -137,8 +137,10 @@ export default function MigrationsPage() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-48">
-                          <DropdownMenuItem className="gap-2">
-                            <FileSearch className="h-4 w-4" /> View Details
+                          <DropdownMenuItem className="gap-2" asChild>
+                            <Link href={`/migrations/${job.id}`}>
+                              <FileSearch className="h-4 w-4" /> View Details
+                            </Link>
                           </DropdownMenuItem>
                           <DropdownMenuItem className="gap-2">
                             <RotateCcw className="h-4 w-4" /> Restart Job

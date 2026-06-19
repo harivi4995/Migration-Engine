@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -9,7 +10,10 @@ import {
   Terminal,
   Settings,
   Database,
-  Activity
+  Activity,
+  MapPin,
+  BarChart3,
+  ShieldAlert
 } from "lucide-react"
 
 import {
@@ -32,11 +36,10 @@ const navigation = {
     { name: "Dashboard", href: "/", icon: LayoutDashboard },
     { name: "Migrations", href: "/migrations", icon: TableProperties },
     { name: "Field Mapping", href: "/mapping", icon: ArrowLeftRight },
-  ],
-  tools: [
-    { name: "System Health", href: "/health", icon: Activity },
-    { name: "Audit Trail", href: "/logs", icon: ClipboardList },
+    { name: "Audit & Errors", href: "/logs", icon: ShieldAlert },
+    { name: "Checkpoints", href: "/checkpoints", icon: MapPin },
     { name: "CLI Console", href: "/cli", icon: Terminal },
+    { name: "Reports", href: "/reports", icon: BarChart3 },
   ],
 }
 
@@ -61,26 +64,6 @@ export function AppSidebar() {
           <SidebarGroupLabel className="text-white/40 font-semibold tracking-wider px-4 py-2 uppercase text-[10px]">Operations</SidebarGroupLabel>
           <SidebarMenu>
             {navigation.main.map((item) => (
-              <SidebarMenuItem key={item.name}>
-                <SidebarMenuButton 
-                  asChild 
-                  isActive={pathname === item.href}
-                  className="hover:bg-sidebar-accent transition-colors duration-200"
-                >
-                  <Link href={item.href} className="flex items-center gap-3">
-                    <item.icon className="h-4 w-4" />
-                    <span className="font-medium">{item.name}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
-        
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-white/40 font-semibold tracking-wider px-4 py-2 uppercase text-[10px]">Developer Tools</SidebarGroupLabel>
-          <SidebarMenu>
-            {navigation.tools.map((item) => (
               <SidebarMenuItem key={item.name}>
                 <SidebarMenuButton 
                   asChild 
