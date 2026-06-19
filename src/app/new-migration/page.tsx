@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Button } from "@/components/ui/button"
@@ -491,7 +492,7 @@ export default function NewMigrationWizard() {
                         </p>
                       </div>
                     </div>
-                    <div className="pt-4 space-y-3">
+                    <div className="pt-4">
                       <Button 
                         variant="outline" 
                         onClick={handleReRunDryRun}
@@ -504,9 +505,6 @@ export default function NewMigrationWizard() {
                           <RotateCcw className="h-4 w-4" />
                         )}
                         Re-run Dry Run
-                      </Button>
-                      <Button className="w-full bg-primary hover:bg-primary/90 text-white font-bold gap-2" disabled={isDryRunning}>
-                        <Play className="h-4 w-4" /> Start Live Migration
                       </Button>
                     </div>
                   </div>
