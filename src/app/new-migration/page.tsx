@@ -12,13 +12,17 @@ import {
 } from "@/components/ui/select"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Badge } from "@/components/ui/badge"
+import { Checkbox } from "@/components/ui/checkbox"
 import { 
   ArrowLeft, 
   CheckSquare, 
   ChevronRight,
   Database as DatabaseIcon,
   ShieldCheck,
-  CheckCircle2
+  CheckCircle2,
+  AlertTriangle,
+  RotateCcw,
+  Play
 } from "lucide-react"
 import Link from "next/link"
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
@@ -130,9 +134,6 @@ export default function NewMigrationWizard() {
               <Label htmlFor="api-key" className="text-xs font-bold uppercase tracking-tight text-slate-500">API Key</Label>
               <Input id="api-key" type="password" placeholder="xxxxxxxxxxxx-usX" className="bg-slate-50/50" />
             </div>
-            <p className="text-[10px] text-slate-400 font-medium italic mt-1">
-              Your API key includes a data center suffix (e.g., -us19).
-            </p>
           </>
         )
       default:
@@ -145,6 +146,16 @@ export default function NewMigrationWizard() {
     { num: 2, label: "Target Config" },
     { num: 3, label: "Entity Selection" },
     { num: 4, label: "Validate & Dry Run" },
+  ]
+
+  const entities = [
+    { id: "email", label: "Email Templates", records: 125 },
+    { id: "lists", label: "Marketing Lists", records: 48 },
+    { id: "automation", label: "Automation Workflows", records: 16 },
+    { id: "landing", label: "Landing Pages", records: 22 },
+    { id: "forms", label: "Forms", records: 12 },
+    { id: "custom", label: "Custom Properties", records: 47, suffix: "fields" },
+    { id: "users", label: "Owners / Users", records: 15, suffix: "users" },
   ]
 
   return (
@@ -307,6 +318,135 @@ export default function NewMigrationWizard() {
                 </div>
               </div>
             )}
+
+            {currentStep === 3 && (
+              <div className="space-y-8 max-w-3xl mx-auto animate-in fade-in slide-in-from-right-4 duration-500">
+                <div className="pb-2 border-b-2 border-slate-100">
+                  <h2 className="text-lg font-bold text-slate-800">Step 3 - Select Entities to Migrate</h2>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+                  <div className="space-y-6">
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400 text-center">
+                      Migration Scope
+                    </div>
+                    <div className="space-y-4 pt-2">
+                      {entities.map((entity) => (
+                        <div key={entity.id} className="flex items-center space-x-3 group">
+                          <Checkbox id={entity.id} className="h-5 w-5 border-slate-300" />
+                          <Label htmlFor={entity.id} className="text-sm font-medium text-slate-700 cursor-pointer group-hover:text-primary transition-colors">
+                            {entity.label} <span className="text-slate-400 ml-1">({entity.records} {entity.suffix || 'records'})</span>
+                          </Label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-6">
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400 text-center">
+                      Execution Settings
+                    </div>
+                    <div className="space-y-5 pt-2">
+                      <div className="space-y-2">
+                        <Label htmlFor="batch-size" className="text-xs font-bold uppercase text-slate-500">Batch Size</Label>
+                        <Input id="batch-size" placeholder="500" className="bg-slate-50/50" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="checkpoint" className="text-xs font-bold uppercase text-slate-500">Checkpoint Frequency (records)</Label>
+                        <Input id="checkpoint" placeholder="1000" className="bg-slate-50/50" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="output" className="text-xs font-bold uppercase text-slate-500">Output Directory</Label>
+                        <Input id="output" placeholder="/migration/output" className="bg-slate-50/50" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="mode" className="text-xs font-bold uppercase text-slate-500">Migration Mode</Label>
+                        <Select defaultValue="phased">
+                          <SelectTrigger id="mode" className="bg-slate-50/50">
+                            <SelectValue placeholder="Select Mode" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="phased">Phased (Recommended)</SelectItem>
+                            <SelectItem value="bulk">Bulk Transfer</SelectItem>
+                            <SelectItem value="incremental">Incremental Sync</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {currentStep === 4 && (
+              <div className="space-y-10 max-w-3xl mx-auto animate-in fade-in slide-in-from-right-4 duration-500">
+                <div className="pb-2 border-b-2 border-slate-100">
+                  <h2 className="text-lg font-bold text-slate-800">Step 4 - Validation & Dry Run</h2>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+                  <div className="space-y-6">
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400 text-center">
+                      Pre-flight Check Results
+                    </div>
+                    <div className="space-y-4 pt-2">
+                      {[
+                        { label: "Source API connectivity verified", status: "PASS" },
+                        { label: "Resulticks schema compatibility confirmed", status: "PASS" },
+                        { label: "Field mapping completeness: 94%", status: "PASS" },
+                        { label: "3 unmapped custom properties - will be skipped", status: "WARN" },
+                        { label: "API rate limit capacity is within bounds", status: "PASS" },
+                      ].map((check, i) => (
+                        <div key={i} className="flex items-center gap-3">
+                          <Badge className={cn(
+                            "text-[10px] font-bold px-2 py-0.5 rounded-md",
+                            check.status === "PASS" ? "bg-teal-500 hover:bg-teal-500" : "bg-amber-500 hover:bg-amber-500"
+                          )}>
+                            {check.status}
+                          </Badge>
+                          <span className="text-sm font-medium text-slate-600">{check.label}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-6">
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400 text-center">
+                      Dry Run Summary
+                    </div>
+                    <div className="pt-2">
+                      <div className="grid grid-cols-3 gap-4 text-center">
+                        <div className="space-y-1">
+                          <div className="text-xl font-bold text-slate-800">28,065</div>
+                          <div className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Records Scanned</div>
+                        </div>
+                        <div className="space-y-1">
+                          <div className="text-xl font-bold text-slate-800">27,841</div>
+                          <div className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Ready</div>
+                        </div>
+                        <div className="space-y-1">
+                          <div className="text-xl font-bold text-destructive">224</div>
+                          <div className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Warnings</div>
+                        </div>
+                      </div>
+                      <div className="mt-8 text-center">
+                        <p className="text-[11px] font-medium text-slate-500">
+                          Est. Duration: 42 minutes | No data written in dry run mode
+                        </p>
+                      </div>
+                    </div>
+                    <div className="pt-4 space-y-3">
+                      <Button variant="outline" className="w-full bg-indigo-500 text-white hover:bg-indigo-600 border-none font-bold gap-2">
+                        <RotateCcw className="h-4 w-4" /> Re-run Dry Run
+                      </Button>
+                      <Button className="w-full bg-primary hover:bg-primary/90 text-white font-bold gap-2">
+                        <Play className="h-4 w-4" /> Start Live Migration
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="pt-10 flex justify-end gap-4 border-t">
@@ -315,18 +455,18 @@ export default function NewMigrationWizard() {
                 <Link href="/">Cancel</Link>
               </Button>
             ) : (
-              <Button variant="ghost" className="bg-slate-200 text-slate-700 hover:bg-slate-300 px-8 font-bold" onClick={() => setCurrentStep(1)}>
-                Back: Source Config
+              <Button variant="ghost" className="bg-slate-200 text-slate-700 hover:bg-slate-300 px-8 font-bold" onClick={() => setCurrentStep(prev => prev - 1)}>
+                Back
               </Button>
             )}
             
-            {currentStep === 1 ? (
-              <Button className="bg-primary hover:bg-primary/90 text-white px-8 font-bold" onClick={() => setCurrentStep(2)}>
-                Next: Target Config
+            {currentStep < 4 ? (
+              <Button className="bg-primary hover:bg-primary/90 text-white px-8 font-bold" onClick={() => setCurrentStep(prev => prev + 1)}>
+                Next: {steps[currentStep].label}
               </Button>
             ) : (
-              <Button className="bg-primary hover:bg-primary/90 text-white px-8 font-bold">
-                Next: Entity Selection
+              <Button className="bg-primary hover:bg-primary/90 text-white px-8 font-bold" asChild>
+                <Link href="/migrations">Start Live Migration</Link>
               </Button>
             )}
           </div>
