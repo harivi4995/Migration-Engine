@@ -1,4 +1,3 @@
-
 "use client"
 
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
@@ -36,10 +35,10 @@ import Link from "next/link"
 
 const initialMigrations = [
   { id: "MIG-2026-001", name: "Core Inventory Sync", source: "AWS RDS", target: "Snowflake", status: "Active", progress: 45, items: "12,400 / 25,000", frequency: "1,000" },
-  { id: "JOB-720", name: "Customer Auth Migration", source: "Firebase", target: "PostgreSQL", status: "Completed", progress: 100, items: "8,922 / 8,922", frequency: "2,000" },
-  { id: "JOB-719", name: "Legacy Sales Export", source: "CSV/S3", target: "BigQuery", status: "Failed", progress: 12, items: "1,200 / 10,000", frequency: "500" },
-  { id: "JOB-718", name: "Image Metadata Port", source: "MongoDB", target: "Redis", status: "Active", progress: 78, items: "155,000 / 200,000", frequency: "1,000" },
-  { id: "JOB-717", name: "Audit Log Archival", source: "MySQL", target: "S3 Cold Storage", status: "Scheduled", progress: 0, items: "0 / 5,000,000", frequency: "10,000" },
+  { id: "MIG-2026-002", name: "Customer Auth Migration", source: "Firebase", target: "PostgreSQL", status: "Completed", progress: 100, items: "8,922 / 8,922", frequency: "2,000" },
+  { id: "MIG-2026-003", name: "Legacy Sales Export", source: "CSV/S3", target: "BigQuery", status: "Failed", progress: 12, items: "1,200 / 10,000", frequency: "500" },
+  { id: "MIG-2026-004", name: "Image Metadata Port", source: "MongoDB", target: "Redis", status: "Active", progress: 78, items: "155,000 / 200,000", frequency: "1,000" },
+  { id: "MIG-2026-005", name: "Audit Log Archival", source: "MySQL", target: "S3 Cold Storage", status: "Scheduled", progress: 0, items: "0 / 5,000,000", frequency: "10,000" },
 ]
 
 export default function MigrationsPage() {
@@ -86,7 +85,7 @@ export default function MigrationsPage() {
             <Table>
               <TableHeader className="bg-slate-50">
                 <TableRow>
-                  <TableHead className="w-[100px] font-bold uppercase text-[10px] tracking-wider">Job ID</TableHead>
+                  <TableHead className="w-[150px] font-bold uppercase text-[10px] tracking-wider">Migration ID</TableHead>
                   <TableHead className="font-bold uppercase text-[10px] tracking-wider">Migration Job</TableHead>
                   <TableHead className="font-bold uppercase text-[10px] tracking-wider">Route</TableHead>
                   <TableHead className="font-bold uppercase text-[10px] tracking-wider">Status</TableHead>

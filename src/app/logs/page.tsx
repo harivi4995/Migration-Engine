@@ -16,12 +16,12 @@ import { Search, Filter, Download, Info } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 const logs = [
-  { timestamp: "2023-10-24 14:02:11", event: "Job Started", status: "Info", details: "Migration JOB-721 successfully initialized.", user: "System" },
-  { timestamp: "2023-10-24 14:05:45", event: "Connection Error", status: "Error", details: "AWS RDS connection timeout. Retrying attempt 1/3.", user: "System" },
-  { timestamp: "2023-10-24 14:10:02", event: "Config Updated", status: "Audit", details: "Field mapping for 'CustomerData' modified.", user: "alex_admin" },
-  { timestamp: "2023-10-24 14:12:30", event: "Job Paused", status: "Warning", details: "User requested pause on JOB-718.", user: "m_chen" },
-  { timestamp: "2023-10-24 14:15:00", event: "Job Resume", status: "Info", details: "Resuming data pipeline for JOB-718.", user: "m_chen" },
-  { timestamp: "2023-10-24 14:18:22", event: "Schema Sync", status: "Audit", details: "Schema reconciliation completed on Snowflake target.", user: "System" },
+  { timestamp: "2023-10-24 14:02:11", event: "Job Started", status: "Info", details: "Migration MIG-2026-001 successfully initialized.", user: "System" },
+  { timestamp: "2023-10-24 14:05:45", event: "Connection Error", status: "Error", details: "AWS RDS connection timeout for MIG-2026-003. Retrying attempt 1/3.", user: "System" },
+  { timestamp: "2023-10-24 14:10:02", event: "Config Updated", status: "Audit", details: "Field mapping for MIG-2026-002 'CustomerData' modified.", user: "alex_admin" },
+  { timestamp: "2023-10-24 14:12:30", event: "Job Paused", status: "Warning", details: "User requested pause on MIG-2026-004.", user: "m_chen" },
+  { timestamp: "2023-10-24 14:15:00", event: "Job Resume", status: "Info", details: "Resuming data pipeline for MIG-2026-004.", user: "m_chen" },
+  { timestamp: "2023-10-24 14:18:22", event: "Schema Sync", status: "Audit", details: "Schema reconciliation completed for MIG-2026-001 on Snowflake target.", user: "System" },
 ]
 
 export default function LogsPage() {

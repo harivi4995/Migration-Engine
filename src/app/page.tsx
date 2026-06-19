@@ -1,4 +1,3 @@
-
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -28,9 +27,9 @@ export default function Dashboard() {
   ]
 
   const recentEvents = [
-    { title: "MySQL to PostgreSQL Migration", status: "In Progress", progress: 68, time: "Started 14m ago" },
-    { title: "User Profile Sync", status: "Completed", progress: 100, time: "Finished 2h ago" },
-    { title: "Legacy ERP Data Fetch", status: "Failed", progress: 42, time: "Crashed 5h ago" },
+    { title: "MySQL to PostgreSQL Migration (MIG-2026-001)", status: "In Progress", progress: 68, time: "Started 14m ago" },
+    { title: "User Profile Sync (MIG-2026-002)", status: "Completed", progress: 100, time: "Finished 2h ago" },
+    { title: "Legacy ERP Data Fetch (MIG-2026-003)", status: "Failed", progress: 42, time: "Crashed 5h ago" },
   ]
 
   return (

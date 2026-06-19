@@ -30,9 +30,9 @@ export default function CliPage() {
     if (cmd === "help") {
       response = "Available commands: help, status, list, restart [id], clear, whoami"
     } else if (cmd === "status") {
-      response = "Runtime: OK | Active Jobs: 4 | Load: 12% | Network Latency: 4ms"
+      response = "Runtime: OK | Active Migrations: 4 | Load: 12% | Network Latency: 4ms"
     } else if (cmd === "list") {
-      response = "JOB-721: ACTIVE | JOB-720: COMPLETED | JOB-719: FAILED | JOB-718: ACTIVE"
+      response = "MIG-2026-001: ACTIVE | MIG-2026-002: COMPLETED | MIG-2026-003: FAILED | MIG-2026-004: ACTIVE"
     } else if (cmd === "whoami") {
       response = "admin_root @ mfe-node-01 (Role: Superuser)"
     } else if (cmd === "clear") {
