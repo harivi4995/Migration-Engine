@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { 
   Pause, 
+  Play,
   XSquare, 
   Eye, 
   User, 
@@ -22,11 +23,51 @@ import {
   MapPin
 } from "lucide-react"
 import { useParams, useRouter } from "next/navigation"
+import { useState, useEffect } from "react"
+import { useToast } from "@/hooks/use-toast"
 
 export default function ExecutionPage() {
   const params = useParams()
   const router = useRouter()
-  const jobId = params.id as string
+  const { toast } = useToast()
+  const migrationId = params.id as string
+
+  const [isPaused, setIsPaused] = useState(false)
+  const [globalProgress, setGlobalProgress] = useState(65)
+  const [processedCount, setProcessedCount] = useState(12430)
+
+  // Simulate live data updates
+  useEffect(() => {
+    if (isPaused) return
+
+    const interval = setInterval(() => {
+      setGlobalProgress(prev => Math.min(prev + 0.1, 99.9))
+      setProcessedCount(prev => prev + Math.floor(Math.random() * 5))
+    }, 2000)
+
+    return () => clearInterval(interval)
+  }, [isPaused])
+
+  const handlePauseToggle = () => {
+    setIsPaused(!isPaused)
+    toast({
+      title: isPaused ? "Pipeline Resumed" : "Pipeline Paused",
+      description: `Data flow for ${migrationId} has been ${isPaused ? 'restored' : 'suspended'}.`,
+    })
+  }
+
+  const handleAbort = () => {
+    toast({
+      variant: "destructive",
+      title: "Confirm Abort",
+      description: "Are you sure? This will terminate all active threads. Click again to confirm.",
+      action: (
+        <Button variant="destructive" size="sm" onClick={() => router.push('/migrations')}>
+          Confirm Abort
+        </Button>
+      ),
+    })
+  }
 
   const entityTotals = [
     { label: "Templates", count: 125, total: 200 },
@@ -40,7 +81,7 @@ export default function ExecutionPage() {
     { label: "Source Authentication", progress: 100, status: "completed" },
     { label: "Data Extraction", progress: 100, status: "completed" },
     { label: "Validation & Scrubbing", progress: 100, status: "completed" },
-    { label: "Schema Transformation", progress: 65, status: "active" },
+    { label: "Schema Transformation", progress: isPaused ? 65 : 72, status: isPaused ? "paused" : "active" },
     { label: "Loading to Target", progress: 0, status: "pending" },
     { label: "Cleanup & Finalization", progress: 0, status: "pending" },
   ]
@@ -60,8 +101,10 @@ export default function ExecutionPage() {
           </div>
           <div className="ml-auto flex items-center gap-4">
             <div className="flex items-center gap-2 px-3 py-1 bg-red-50 rounded-full border border-red-100">
-              <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
-              <span className="text-[10px] font-black text-red-600 uppercase tracking-tighter">LIVE: {jobId || 'MIG-2026-001'}</span>
+              <span className={`h-2 w-2 rounded-full ${isPaused ? 'bg-amber-500' : 'bg-red-500 animate-pulse'}`} />
+              <span className={`text-[10px] font-black uppercase tracking-tighter ${isPaused ? 'text-amber-600' : 'text-red-600'}`}>
+                {isPaused ? 'SUSPENDED' : 'LIVE'}: {migrationId}
+              </span>
             </div>
             <div className="h-8 w-8 rounded-full bg-slate-100 border flex items-center justify-center text-slate-500">
               <User className="h-4 w-4" />
@@ -74,16 +117,20 @@ export default function ExecutionPage() {
             <div className="flex items-center justify-between">
               <h2 className="text-2xl font-bold tracking-tight text-slate-900">Live Migration Execution</h2>
               <div className="flex gap-2">
-                <Button className="bg-primary hover:bg-primary/90 text-white gap-2 font-bold px-6 shadow-sm">
-                  <Pause className="h-4 w-4 fill-current" /> Pause Pipeline
+                <Button 
+                  className={`${isPaused ? 'bg-teal-600 hover:bg-teal-700' : 'bg-primary hover:bg-primary/90'} text-white gap-2 font-bold px-6 shadow-sm`}
+                  onClick={handlePauseToggle}
+                >
+                  {isPaused ? <Play className="h-4 w-4 fill-current" /> : <Pause className="h-4 w-4 fill-current" />}
+                  {isPaused ? 'Resume Pipeline' : 'Pause Pipeline'}
                 </Button>
-                <Button variant="outline" className="text-destructive border-destructive/20 hover:bg-destructive/5 font-bold px-6">
+                <Button variant="outline" className="text-destructive border-destructive/20 hover:bg-destructive/5 font-bold px-6" onClick={handleAbort}>
                   Abort Job
                 </Button>
-                <Button variant="secondary" className="gap-2 font-bold px-6" onClick={() => router.push(`/checkpoints?jobId=${jobId}`)}>
+                <Button variant="secondary" className="gap-2 font-bold px-6" onClick={() => router.push(`/checkpoints?jobId=${migrationId}`)}>
                   <MapPin className="h-4 w-4" /> Checkpoints
                 </Button>
-                <Button variant="secondary" className="gap-2 font-bold px-6">
+                <Button variant="secondary" className="gap-2 font-bold px-6" onClick={() => router.push('/logs')}>
                   <Eye className="h-4 w-4" /> Runtime Logs
                 </Button>
               </div>
@@ -116,17 +163,17 @@ export default function ExecutionPage() {
               <CardHeader className="bg-white border-b pb-4">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-sm font-bold uppercase tracking-wider text-slate-500">Global Sync Progress</CardTitle>
-                  <span className="text-2xl font-black text-primary">65%</span>
+                  <span className="text-2xl font-black text-primary">{globalProgress.toFixed(1)}%</span>
                 </div>
-                <Progress value={65} className="h-3 bg-slate-100 [&>div]:bg-primary rounded-full" />
+                <Progress value={globalProgress} className={`h-3 bg-slate-100 rounded-full ${isPaused ? '[&>div]:bg-amber-500' : '[&>div]:bg-primary'}`} />
               </CardHeader>
               <CardContent className="p-8 space-y-8 bg-white">
                 <div className="grid grid-cols-4 gap-4">
                   {[
-                    { label: "Processed", value: "12,430", icon: Database },
-                    { label: "Succeeded", value: "12,361", icon: CheckCircle2, color: "text-green-600" },
+                    { label: "Processed", value: processedCount.toLocaleString(), icon: Database },
+                    { label: "Succeeded", value: (processedCount - 69).toLocaleString(), icon: CheckCircle2, color: "text-green-600" },
                     { label: "Failed", value: "69", icon: AlertCircle, color: "text-red-600" },
-                    { label: "Throughput", value: "2.4 GB/s", icon: Activity },
+                    { label: "Throughput", value: isPaused ? "0.0 GB/s" : "2.4 GB/s", icon: Activity },
                   ].map((stat) => (
                     <div key={stat.label} className="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
                       <div className="flex items-center gap-2 text-slate-400">
@@ -156,7 +203,8 @@ export default function ExecutionPage() {
                             value={phase.progress} 
                             className={`h-2 rounded-full bg-slate-100 ${
                               phase.status === 'completed' ? '[&>div]:bg-green-500' :
-                              phase.status === 'active' ? '[&>div]:bg-primary animate-pulse' : ''
+                              phase.status === 'active' ? '[&>div]:bg-primary animate-pulse' : 
+                              phase.status === 'paused' ? '[&>div]:bg-amber-500' : ''
                             }`} 
                           />
                         </div>
@@ -164,6 +212,7 @@ export default function ExecutionPage() {
                           <Badge variant="outline" className={`text-[9px] uppercase font-black px-2 py-0 border-none ${
                             phase.status === 'completed' ? 'text-green-600 bg-green-50' :
                             phase.status === 'active' ? 'text-primary bg-blue-50' :
+                            phase.status === 'paused' ? 'text-amber-600 bg-amber-50' :
                             'text-slate-400 bg-slate-100'
                           }`}>
                             {phase.status}
@@ -225,7 +274,7 @@ export default function ExecutionPage() {
                     ))}
                   </div>
                   <div className="p-4 text-center border-t">
-                    <Button variant="ghost" style={{ fontSize: '10px' }} className="font-bold text-primary gap-1 uppercase tracking-widest">
+                    <Button variant="ghost" style={{ fontSize: '10px' }} className="font-bold text-primary gap-1 uppercase tracking-widest" onClick={() => router.push('/logs')}>
                       Full Record Audit <ArrowRight className="h-3 w-3" />
                     </Button>
                   </div>

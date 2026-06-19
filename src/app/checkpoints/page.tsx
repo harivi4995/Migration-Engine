@@ -1,3 +1,4 @@
+
 "use client"
 
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
@@ -30,7 +31,7 @@ function CheckpointContent() {
   const router = useRouter()
   const { toast } = useToast()
   const searchParams = useSearchParams()
-  const jobId = searchParams.get('jobId') || 'MIG-2026-001'
+  const migrationId = searchParams.get('jobId') || 'MIG-2026-001'
   const frequency = searchParams.get('frequency') || '1,000'
   const [isCreating, setIsCreating] = useState(false)
 
@@ -47,7 +48,7 @@ function CheckpointContent() {
     setIsCreating(false)
     toast({
       title: "Checkpoint Created",
-      description: `Snapshot CP-005 successfully generated for ${jobId}.`,
+      description: `Snapshot CP-005 successfully generated for ${migrationId}.`,
     })
   }
 
@@ -61,7 +62,7 @@ function CheckpointContent() {
       const element = document.createElement("a");
       const file = new Blob(["{ \"checkpoint\": \"data\" }"], {type: 'text/plain'});
       element.href = URL.createObjectURL(file);
-      element.download = `migration_checkpoint_${jobId}.json`;
+      element.download = `migration_checkpoint_${migrationId}.json`;
       document.body.appendChild(element);
       element.click();
     }, 1000)
@@ -91,13 +92,13 @@ function CheckpointContent() {
             <div className="flex items-center gap-3">
               <h2 className="text-3xl font-black tracking-tight text-slate-900">Checkpoint Manager</h2>
               <Badge variant="secondary" className="bg-slate-100 text-primary font-bold px-3 py-1">
-                {jobId}
+                {migrationId}
               </Badge>
             </div>
             <p className="text-xs text-slate-500 font-medium">Managing state snapshots for the active data pipeline.</p>
           </div>
           <div className="flex gap-3">
-            <Button variant="outline" className="gap-2 font-bold px-4" onClick={() => router.push(`/checkpoints/rules?jobId=${jobId}`)}>
+            <Button variant="outline" className="gap-2 font-bold px-4" onClick={() => router.push(`/checkpoints/rules?jobId=${migrationId}`)}>
               <Settings className="h-4 w-4" /> Configure Rules
             </Button>
             <Button 
@@ -171,7 +172,7 @@ function CheckpointContent() {
                       </span>
                     </TableCell>
                     <TableCell className="flex items-center justify-center gap-2">
-                      <Button size="sm" className="bg-indigo-500 hover:bg-indigo-600 text-white h-7 px-4 text-[10px] font-bold uppercase tracking-wider" onClick={() => router.push(`/checkpoints/resume?checkpointId=${cp.id}&jobId=${jobId}`)}>
+                      <Button size="sm" className="bg-indigo-500 hover:bg-indigo-600 text-white h-7 px-4 text-[10px] font-bold uppercase tracking-wider" onClick={() => router.push(`/checkpoints/resume?checkpointId=${cp.id}&jobId=${migrationId}`)}>
                         Resume
                       </Button>
                       <Button size="sm" variant="secondary" className="bg-indigo-500 hover:bg-indigo-600 text-white h-7 px-4 text-[10px] font-bold uppercase tracking-wider gap-2" onClick={handleDownload}>
@@ -188,14 +189,14 @@ function CheckpointContent() {
         <div className="flex items-center justify-center gap-4 pt-6">
           <Button 
             className="bg-indigo-500 hover:bg-indigo-600 text-white font-bold px-8 py-6 gap-2 text-sm shadow-md"
-            onClick={() => router.push(`/checkpoints/resume?jobId=${jobId}`)}
+            onClick={() => router.push(`/checkpoints/resume?jobId=${migrationId}`)}
           >
             <History className="h-4 w-4" /> Resume from Last Checkpoint
           </Button>
           <Button 
             variant="destructive" 
             className="bg-red-500 hover:bg-red-600 text-white font-bold px-8 py-6 text-sm shadow-md"
-            onClick={() => router.push(`/checkpoints/rollback?jobId=${jobId}`)}
+            onClick={() => router.push(`/checkpoints/rollback?jobId=${migrationId}`)}
           >
             Rollback to Checkpoint
           </Button>
