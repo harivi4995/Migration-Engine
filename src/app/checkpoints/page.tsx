@@ -19,15 +19,20 @@ import {
   History, 
   User,
   LayoutGrid,
-  Settings
+  Settings,
+  Loader2
 } from "lucide-react"
-import { useSearchParams } from "next/navigation"
-import { Suspense } from "react"
+import { useSearchParams, useRouter } from "next/navigation"
+import { Suspense, useState } from "react"
+import { useToast } from "@/hooks/use-toast"
 
 function CheckpointContent() {
+  const router = useRouter()
+  const { toast } = useToast()
   const searchParams = useSearchParams()
   const jobId = searchParams.get('jobId') || 'MIG-2026-001'
   const frequency = searchParams.get('frequency') || '1,000'
+  const [isCreating, setIsCreating] = useState(false)
 
   const history = [
     { id: "CP-001", timestamp: "10:15 AM", records: "3,000", phase: "Extraction", status: "Archive" },
@@ -35,6 +40,32 @@ function CheckpointContent() {
     { id: "CP-003", timestamp: "10:35 AM", records: "9,000", phase: "Transformation", status: "Archive" },
     { id: "CP-004", timestamp: "10:45 AM", records: "12,000", phase: "Transformation", status: "Active" },
   ]
+
+  const handleCreateCheckpoint = async () => {
+    setIsCreating(true)
+    await new Promise(resolve => setTimeout(resolve, 2000))
+    setIsCreating(false)
+    toast({
+      title: "Checkpoint Created",
+      description: `Snapshot CP-005 successfully generated for ${jobId}.`,
+    })
+  }
+
+  const handleDownload = () => {
+    toast({
+      title: "Preparing Download",
+      description: "Compiling checkpoint JSON schema...",
+    })
+    // Simulate download
+    setTimeout(() => {
+      const element = document.createElement("a");
+      const file = new Blob(["{ \"checkpoint\": \"data\" }"], {type: 'text/plain'});
+      element.href = URL.createObjectURL(file);
+      element.download = `migration_checkpoint_${jobId}.json`;
+      document.body.appendChild(element);
+      element.click();
+    }, 1000)
+  }
 
   return (
     <SidebarInset>
@@ -66,11 +97,16 @@ function CheckpointContent() {
             <p className="text-xs text-slate-500 font-medium">Managing state snapshots for the active data pipeline.</p>
           </div>
           <div className="flex gap-3">
-            <Button variant="outline" className="gap-2 font-bold px-4">
+            <Button variant="outline" className="gap-2 font-bold px-4" onClick={() => router.push(`/checkpoints/rules?jobId=${jobId}`)}>
               <Settings className="h-4 w-4" /> Configure Rules
             </Button>
-            <Button className="bg-primary hover:bg-primary/90 text-white gap-2 font-bold px-6">
-              <Plus className="h-4 w-4" /> Create Checkpoint Now
+            <Button 
+              className="bg-primary hover:bg-primary/90 text-white gap-2 font-bold px-6"
+              onClick={handleCreateCheckpoint}
+              disabled={isCreating}
+            >
+              {isCreating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+              Create Checkpoint Now
             </Button>
           </div>
         </div>
@@ -89,7 +125,7 @@ function CheckpointContent() {
             <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Checkpoint File</div>
             <div className="flex flex-col items-center gap-2">
               <span className="text-[11px] font-medium text-slate-500 font-code">migration_checkpoint.json</span>
-              <Button size="sm" variant="secondary" className="bg-indigo-500 hover:bg-indigo-600 text-white gap-2 h-8 px-4 text-xs font-bold">
+              <Button size="sm" variant="secondary" className="bg-indigo-500 hover:bg-indigo-600 text-white gap-2 h-8 px-4 text-xs font-bold" onClick={handleDownload}>
                 <Download className="h-3.5 w-3.5" /> Download
               </Button>
             </div>
@@ -135,10 +171,10 @@ function CheckpointContent() {
                       </span>
                     </TableCell>
                     <TableCell className="flex items-center justify-center gap-2">
-                      <Button size="sm" className="bg-indigo-500 hover:bg-indigo-600 text-white h-7 px-4 text-[10px] font-bold uppercase tracking-wider">
+                      <Button size="sm" className="bg-indigo-500 hover:bg-indigo-600 text-white h-7 px-4 text-[10px] font-bold uppercase tracking-wider" onClick={() => router.push(`/checkpoints/resume?checkpointId=${cp.id}&jobId=${jobId}`)}>
                         Resume
                       </Button>
-                      <Button size="sm" variant="secondary" className="bg-indigo-500 hover:bg-indigo-600 text-white h-7 px-4 text-[10px] font-bold uppercase tracking-wider gap-2">
+                      <Button size="sm" variant="secondary" className="bg-indigo-500 hover:bg-indigo-600 text-white h-7 px-4 text-[10px] font-bold uppercase tracking-wider gap-2" onClick={handleDownload}>
                         <Download className="h-3 w-3" /> Download
                       </Button>
                     </TableCell>
@@ -150,10 +186,17 @@ function CheckpointContent() {
         </div>
 
         <div className="flex items-center justify-center gap-4 pt-6">
-          <Button className="bg-indigo-500 hover:bg-indigo-600 text-white font-bold px-8 py-6 gap-2 text-sm shadow-md">
+          <Button 
+            className="bg-indigo-500 hover:bg-indigo-600 text-white font-bold px-8 py-6 gap-2 text-sm shadow-md"
+            onClick={() => router.push(`/checkpoints/resume?jobId=${jobId}`)}
+          >
             <History className="h-4 w-4" /> Resume from Last Checkpoint
           </Button>
-          <Button variant="destructive" className="bg-red-500 hover:bg-red-600 text-white font-bold px-8 py-6 text-sm shadow-md">
+          <Button 
+            variant="destructive" 
+            className="bg-red-500 hover:bg-red-600 text-white font-bold px-8 py-6 text-sm shadow-md"
+            onClick={() => router.push(`/checkpoints/rollback?jobId=${jobId}`)}
+          >
             Rollback to Checkpoint
           </Button>
         </div>
