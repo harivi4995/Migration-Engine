@@ -11,8 +11,7 @@ import {
   Settings,
   Database,
   MapPin,
-  BarChart3,
-  Zap
+  BarChart3
 } from "lucide-react"
 
 import {
@@ -39,7 +38,6 @@ const navigation = {
     { name: "Audit & Logs", href: "/logs", icon: ClipboardList },
     { name: "Reports", href: "/reports", icon: BarChart3 },
     { name: "CLI Console", href: "/cli", icon: Terminal },
-    { name: "AI Troubleshoot", href: "/troubleshoot", icon: Zap },
   ],
 }
 
