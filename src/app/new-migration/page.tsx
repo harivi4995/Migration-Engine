@@ -11,17 +11,12 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Badge } from "@/components/ui/badge"
 import { Checkbox } from "@/components/ui/checkbox"
 import { 
   ArrowLeft, 
   CheckSquare, 
-  ChevronRight,
-  Database as DatabaseIcon,
-  ShieldCheck,
-  CheckCircle2,
-  AlertTriangle,
+  CheckCircle2, 
   RotateCcw,
   Play,
   Loader2
@@ -41,18 +36,41 @@ export default function NewMigrationWizard() {
   const [sourcePlatform, setSourcePlatform] = useState("hubspot")
   const [isDryRunning, setIsDryRunning] = useState(false)
   const [isStarting, setIsStarting] = useState(false)
+  const [isTestingConnection, setIsTestingConnection] = useState(false)
+  const [isTestingTarget, setIsTestingTarget] = useState(false)
+  
   const [dryRunStats, setDryRunStats] = useState({
     scanned: 28065,
     ready: 27841,
     warnings: 224
   })
-  const [checks, setChecks] = useState([
+  const [checks] = useState([
     { label: "Source API connectivity verified", status: "PASS" },
     { label: "Resulticks schema compatibility confirmed", status: "PASS" },
     { label: "Field mapping completeness: 94%", status: "PASS" },
     { label: "3 unmapped custom properties - will be skipped", status: "WARN" },
     { label: "API rate limit capacity is within bounds", status: "PASS" },
   ])
+
+  const handleTestConnection = async () => {
+    setIsTestingConnection(true)
+    await new Promise(resolve => setTimeout(resolve, 1500))
+    setIsTestingConnection(false)
+    toast({
+      title: "Connection Successful",
+      description: `Successfully authenticated with ${sourcePlatform.toUpperCase()}. All endpoints are reachable.`,
+    })
+  }
+
+  const handleTestTarget = async () => {
+    setIsTestingTarget(true)
+    await new Promise(resolve => setTimeout(resolve, 1500))
+    setIsTestingTarget(false)
+    toast({
+      title: "Target Verified",
+      description: "Resulticks API credentials validated. Environment is ready for payload delivery.",
+    })
+  }
 
   const handleReRunDryRun = async () => {
     setIsDryRunning(true)
@@ -185,8 +203,13 @@ export default function NewMigrationWizard() {
                   </div>
                   <div className="pt-4 space-y-4">
                     {renderAuthFields()}
-                    <Button className="w-full bg-primary hover:bg-primary/90 text-white font-bold gap-2">
-                      <CheckSquare className="h-4 w-4" /> Test Connection
+                    <Button 
+                      className="w-full bg-primary hover:bg-primary/90 text-white font-bold gap-2"
+                      onClick={handleTestConnection}
+                      disabled={isTestingConnection}
+                    >
+                      {isTestingConnection ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckSquare className="h-4 w-4" />}
+                      Test Connection
                     </Button>
                   </div>
                 </div>
@@ -207,8 +230,13 @@ export default function NewMigrationWizard() {
                     <Label className="text-xs font-bold uppercase text-slate-500">API Key</Label>
                     <Input type="password" placeholder="rsk_live_xxxxxxxxxxxx" defaultValue="••••••••••••••••" />
                   </div>
-                   <Button className="w-full bg-primary hover:bg-primary/90 text-white font-bold gap-2">
-                    <CheckSquare className="h-4 w-4" /> Validate Resulticks Auth
+                   <Button 
+                    className="w-full bg-primary hover:bg-primary/90 text-white font-bold gap-2"
+                    onClick={handleTestTarget}
+                    disabled={isTestingTarget}
+                  >
+                    {isTestingTarget ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckSquare className="h-4 w-4" />}
+                    Validate Resulticks Auth
                   </Button>
                 </div>
               </div>
