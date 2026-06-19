@@ -35,11 +35,11 @@ import {
 import Link from "next/link"
 
 const initialMigrations = [
-  { id: "MIG-2026-001", name: "Core Inventory Sync", source: "AWS RDS", target: "Snowflake", status: "Active", progress: 45, items: "12,400 / 25,000" },
-  { id: "JOB-720", name: "Customer Auth Migration", source: "Firebase", target: "PostgreSQL", status: "Completed", progress: 100, items: "8,922 / 8,922" },
-  { id: "JOB-719", name: "Legacy Sales Export", source: "CSV/S3", target: "BigQuery", status: "Failed", progress: 12, items: "1,200 / 10,000" },
-  { id: "JOB-718", name: "Image Metadata Port", source: "MongoDB", target: "Redis", status: "Active", progress: 78, items: "155,000 / 200,000" },
-  { id: "JOB-717", name: "Audit Log Archival", source: "MySQL", target: "S3 Cold Storage", status: "Scheduled", progress: 0, items: "0 / 5,000,000" },
+  { id: "MIG-2026-001", name: "Core Inventory Sync", source: "AWS RDS", target: "Snowflake", status: "Active", progress: 45, items: "12,400 / 25,000", frequency: "1,000" },
+  { id: "JOB-720", name: "Customer Auth Migration", source: "Firebase", target: "PostgreSQL", status: "Completed", progress: 100, items: "8,922 / 8,922", frequency: "2,000" },
+  { id: "JOB-719", name: "Legacy Sales Export", source: "CSV/S3", target: "BigQuery", status: "Failed", progress: 12, items: "1,200 / 10,000", frequency: "500" },
+  { id: "JOB-718", name: "Image Metadata Port", source: "MongoDB", target: "Redis", status: "Active", progress: 78, items: "155,000 / 200,000", frequency: "1,000" },
+  { id: "JOB-717", name: "Audit Log Archival", source: "MySQL", target: "S3 Cold Storage", status: "Scheduled", progress: 0, items: "0 / 5,000,000", frequency: "10,000" },
 ]
 
 export default function MigrationsPage() {
@@ -144,7 +144,7 @@ export default function MigrationsPage() {
                             </Link>
                           </DropdownMenuItem>
                           <DropdownMenuItem className="gap-2" asChild>
-                            <Link href="/checkpoints">
+                            <Link href={`/checkpoints?jobId=${job.id}&frequency=${job.frequency}`}>
                               <MapPin className="h-4 w-4" /> Manage Checkpoints
                             </Link>
                           </DropdownMenuItem>
