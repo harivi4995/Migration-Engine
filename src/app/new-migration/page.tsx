@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Button } from "@/components/ui/button"
@@ -195,7 +194,7 @@ export default function NewMigrationWizard() {
                         <SelectValue placeholder="Select Platform" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="hubspot">HubSpot CRM</SelectItem>
+                        <SelectItem value="hubspot">HubSpot</SelectItem>
                         <SelectItem value="salesforce">Salesforce</SelectItem>
                         <SelectItem value="mysql">MySQL Database</SelectItem>
                       </SelectContent>
