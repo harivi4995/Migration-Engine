@@ -19,7 +19,9 @@ import {
   RotateCcw,
   Play,
   Loader2,
-  ArrowLeftRight
+  ArrowLeftRight,
+  ShieldCheck,
+  Signal
 } from "lucide-react"
 import Link from "next/link"
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
@@ -39,6 +41,8 @@ export default function NewMigrationWizard() {
   const [isStarting, setIsStarting] = useState(false)
   const [isTestingConnection, setIsTestingConnection] = useState(false)
   const [isTestingTarget, setIsTestingTarget] = useState(false)
+  const [sourceVerified, setSourceVerified] = useState(false)
+  const [targetVerified, setTargetVerified] = useState(false)
   
   const [dryRunStats, setDryRunStats] = useState({
     scanned: 28065,
@@ -54,8 +58,10 @@ export default function NewMigrationWizard() {
 
   const handleTestConnection = async () => {
     setIsTestingConnection(true)
+    setSourceVerified(false)
     await new Promise(resolve => setTimeout(resolve, 1500))
     setIsTestingConnection(false)
+    setSourceVerified(true)
     toast({
       title: "Connection Successful",
       description: `Successfully authenticated with ${sourcePlatform} via Private App Token.`,
@@ -64,8 +70,10 @@ export default function NewMigrationWizard() {
 
   const handleTestTarget = async () => {
     setIsTestingTarget(true)
+    setTargetVerified(false)
     await new Promise(resolve => setTimeout(resolve, 1500))
     setIsTestingTarget(false)
+    setTargetVerified(true)
     toast({
       title: "Target Verified",
       description: `${targetPlatform} credentials validated. Environment is ready for payload delivery.`,
@@ -166,7 +174,7 @@ export default function NewMigrationWizard() {
                   </div>
                   <div className="space-y-2">
                     <Label className="text-xs font-bold uppercase text-slate-500">Source Platform</Label>
-                    <Select value={sourcePlatform} onValueChange={setSourcePlatform}>
+                    <Select value={sourcePlatform} onValueChange={(val) => { setSourcePlatform(val); setSourceVerified(false); }}>
                       <SelectTrigger className="bg-slate-50/50">
                         <SelectValue placeholder="Select Source" />
                       </SelectTrigger>
@@ -185,14 +193,25 @@ export default function NewMigrationWizard() {
                           HubSpot → Settings → Integrations → Private Apps → Create Private App
                         </p>
                       </div>
-                      <Button 
-                        className="w-full bg-primary hover:bg-primary/90 text-white font-bold gap-2"
-                        onClick={handleTestConnection}
-                        disabled={isTestingConnection}
-                      >
-                        {isTestingConnection ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckSquare className="h-4 w-4" />}
-                        Test Connection
-                      </Button>
+                      <div className="flex items-center gap-4">
+                        <Button 
+                          className={cn(
+                            "flex-1 font-bold gap-2",
+                            sourceVerified ? "bg-teal-600 hover:bg-teal-700" : "bg-primary hover:bg-primary/90"
+                          )}
+                          onClick={handleTestConnection}
+                          disabled={isTestingConnection}
+                        >
+                          {isTestingConnection ? <Loader2 className="h-4 w-4 animate-spin" /> : sourceVerified ? <CheckCircle2 className="h-4 w-4" /> : <CheckSquare className="h-4 w-4" />}
+                          {sourceVerified ? "Re-test Connection" : "Test Connection"}
+                        </Button>
+                        {sourceVerified && (
+                          <div className="flex items-center gap-2 px-4 py-2 bg-teal-50 border border-teal-100 rounded-lg text-teal-700 animate-in zoom-in-95 duration-300">
+                            <ShieldCheck className="h-4 w-4" />
+                            <span className="text-xs font-bold uppercase tracking-tight">System Verified</span>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -207,7 +226,7 @@ export default function NewMigrationWizard() {
                 <div className="space-y-4">
                   <div className="space-y-2">
                     <Label className="text-xs font-bold uppercase text-slate-500">Target Environment</Label>
-                    <Select value={targetPlatform} onValueChange={setTargetPlatform}>
+                    <Select value={targetPlatform} onValueChange={(val) => { setTargetPlatform(val); setTargetVerified(false); }}>
                       <SelectTrigger className="bg-slate-50/50">
                         <SelectValue placeholder="Select Target" />
                       </SelectTrigger>
@@ -228,14 +247,25 @@ export default function NewMigrationWizard() {
                         <Label className="text-xs font-bold uppercase text-slate-500">Target API Key / Secret</Label>
                         <Input type="password" placeholder="••••••••••••••••" className="bg-slate-50/50" />
                       </div>
-                      <Button 
-                        className="w-full bg-primary hover:bg-primary/90 text-white font-bold gap-2"
-                        onClick={handleTestTarget}
-                        disabled={isTestingTarget}
-                      >
-                        {isTestingTarget ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckSquare className="h-4 w-4" />}
-                        Validate Target Auth
-                      </Button>
+                      <div className="flex items-center gap-4">
+                        <Button 
+                          className={cn(
+                            "flex-1 font-bold gap-2",
+                            targetVerified ? "bg-teal-600 hover:bg-teal-700" : "bg-primary hover:bg-primary/90"
+                          )}
+                          onClick={handleTestTarget}
+                          disabled={isTestingTarget}
+                        >
+                          {isTestingTarget ? <Loader2 className="h-4 w-4 animate-spin" /> : targetVerified ? <CheckCircle2 className="h-4 w-4" /> : <CheckSquare className="h-4 w-4" />}
+                          {targetVerified ? "Re-validate Auth" : "Validate Target Auth"}
+                        </Button>
+                        {targetVerified && (
+                          <div className="flex items-center gap-2 px-4 py-2 bg-teal-50 border border-teal-100 rounded-lg text-teal-700 animate-in zoom-in-95 duration-300">
+                            <ShieldCheck className="h-4 w-4" />
+                            <span className="text-xs font-bold uppercase tracking-tight">Verified</span>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -305,24 +335,24 @@ export default function NewMigrationWizard() {
                   </div>
                   <div className="space-y-4">
                     <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-500 mb-6">DRY RUN SUMMARY</p>
-                    <div className="p-10 bg-white rounded-3xl border border-slate-100 shadow-2xl shadow-slate-200/50">
-                      <div className="grid grid-cols-3 gap-6 items-baseline mb-10">
-                        <div className="flex flex-col items-center">
-                          <span className="text-3xl font-black text-slate-900 tracking-tighter">{dryRunStats.scanned.toLocaleString()}</span>
-                          <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mt-1">Scanned</span>
+                    <div className="p-8 bg-white rounded-2xl border border-slate-100 shadow-xl shadow-slate-200/50">
+                      <div className="grid grid-cols-1 gap-6 mb-8">
+                        <div className="flex items-center justify-between border-b border-slate-50 pb-3">
+                           <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Total Scanned</span>
+                           <span className="text-2xl font-black text-slate-900 tracking-tighter">{dryRunStats.scanned.toLocaleString()}</span>
                         </div>
-                        <div className="flex flex-col items-center">
-                          <span className="text-3xl font-black text-teal-600 tracking-tighter">{dryRunStats.ready.toLocaleString()}</span>
-                          <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mt-1">Ready</span>
+                        <div className="flex items-center justify-between border-b border-slate-50 pb-3">
+                           <span className="text-[10px] font-bold uppercase tracking-widest text-teal-600">Verified Ready</span>
+                           <span className="text-2xl font-black text-teal-600 tracking-tighter">{dryRunStats.ready.toLocaleString()}</span>
                         </div>
-                        <div className="flex flex-col items-center">
-                          <span className="text-3xl font-black text-amber-600 tracking-tighter">{dryRunStats.warnings.toLocaleString()}</span>
-                          <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mt-1">Warnings</span>
+                        <div className="flex items-center justify-between border-b border-slate-50 pb-3">
+                           <span className="text-[10px] font-bold uppercase tracking-widest text-amber-600">Schema Warnings</span>
+                           <span className="text-2xl font-black text-amber-600 tracking-tighter">{dryRunStats.warnings.toLocaleString()}</span>
                         </div>
                       </div>
                       <Button 
                         variant="outline" 
-                        className="w-full gap-3 font-bold py-7 rounded-2xl border-blue-100 bg-white hover:bg-blue-50/50 transition-all text-primary" 
+                        className="w-full gap-3 font-bold py-6 rounded-xl border-blue-100 bg-white hover:bg-blue-50/50 transition-all text-primary" 
                         onClick={handleReRunDryRun} 
                         disabled={isDryRunning}
                       >
@@ -346,7 +376,7 @@ export default function NewMigrationWizard() {
               <Button 
                 className="bg-primary hover:bg-primary/90 text-white px-8 font-bold" 
                 onClick={() => setCurrentStep(prev => prev + 1)}
-                disabled={currentStep === 1 && sourcePlatform === ""}
+                disabled={(currentStep === 1 && !sourceVerified) || (currentStep === 2 && !targetVerified)}
               >
                 Next Step
               </Button>
