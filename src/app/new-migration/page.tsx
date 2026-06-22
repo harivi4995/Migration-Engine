@@ -33,8 +33,8 @@ export default function NewMigrationWizard() {
   const { toast } = useToast()
   const router = useRouter()
   const [currentStep, setCurrentStep] = useState(1)
-  const [sourcePlatform, setSourcePlatform] = useState("Hubspot")
-  const [targetPlatform, setTargetPlatform] = useState("Resulticks")
+  const [sourcePlatform, setSourcePlatform] = useState("")
+  const [targetPlatform, setTargetPlatform] = useState("")
   const [isDryRunning, setIsDryRunning] = useState(false)
   const [isStarting, setIsStarting] = useState(false)
   const [isTestingConnection, setIsTestingConnection] = useState(false)
@@ -171,27 +171,30 @@ export default function NewMigrationWizard() {
                         <SelectValue placeholder="Select Source" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Hubspot">Hubspot</SelectItem>
+                        <SelectItem value="Hubspot">HubSpot</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="pt-4 space-y-4">
-                    <div className="space-y-2">
-                      <Label className="text-sm font-semibold text-slate-600">Private App Token *</Label>
-                      <Input type="password" placeholder="••••••••••••••••••••••••••••••••" className="border-orange-200 focus-visible:ring-orange-200 bg-slate-50/50" />
-                      <p className="text-[11px] text-slate-400 font-medium mt-1">
-                        HubSpot → Settings → Integrations → Private Apps → Create Private App
-                      </p>
+
+                  {sourcePlatform === "Hubspot" && (
+                    <div className="pt-4 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                      <div className="space-y-2">
+                        <Label className="text-sm font-semibold text-slate-600">Private App Token *</Label>
+                        <Input type="password" placeholder="••••••••••••••••••••••••••••••••" className="border-orange-200 focus-visible:ring-orange-200 bg-slate-50/50" />
+                        <p className="text-[11px] text-slate-400 font-medium mt-1">
+                          HubSpot → Settings → Integrations → Private Apps → Create Private App
+                        </p>
+                      </div>
+                      <Button 
+                        className="w-full bg-primary hover:bg-primary/90 text-white font-bold gap-2"
+                        onClick={handleTestConnection}
+                        disabled={isTestingConnection}
+                      >
+                        {isTestingConnection ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckSquare className="h-4 w-4" />}
+                        Test Connection
+                      </Button>
                     </div>
-                    <Button 
-                      className="w-full bg-primary hover:bg-primary/90 text-white font-bold gap-2"
-                      onClick={handleTestConnection}
-                      disabled={isTestingConnection}
-                    >
-                      {isTestingConnection ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckSquare className="h-4 w-4" />}
-                      Test Connection
-                    </Button>
-                  </div>
+                  )}
                 </div>
               </div>
             )}
@@ -218,18 +221,23 @@ export default function NewMigrationWizard() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase text-slate-500">Target API Key / Secret</Label>
-                    <Input type="password" placeholder="••••••••••••••••" className="bg-slate-50/50" />
-                  </div>
-                   <Button 
-                    className="w-full bg-primary hover:bg-primary/90 text-white font-bold gap-2"
-                    onClick={handleTestTarget}
-                    disabled={isTestingTarget}
-                  >
-                    {isTestingTarget ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckSquare className="h-4 w-4" />}
-                    Validate Target Auth
-                  </Button>
+
+                  {targetPlatform !== "" && (
+                    <div className="pt-4 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold uppercase text-slate-500">Target API Key / Secret</Label>
+                        <Input type="password" placeholder="••••••••••••••••" className="bg-slate-50/50" />
+                      </div>
+                      <Button 
+                        className="w-full bg-primary hover:bg-primary/90 text-white font-bold gap-2"
+                        onClick={handleTestTarget}
+                        disabled={isTestingTarget}
+                      >
+                        {isTestingTarget ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckSquare className="h-4 w-4" />}
+                        Validate Target Auth
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -335,7 +343,11 @@ export default function NewMigrationWizard() {
               </Button>
             )}
             {currentStep < 4 ? (
-              <Button className="bg-primary hover:bg-primary/90 text-white px-8 font-bold" onClick={() => setCurrentStep(prev => prev + 1)}>
+              <Button 
+                className="bg-primary hover:bg-primary/90 text-white px-8 font-bold" 
+                onClick={() => setCurrentStep(prev => prev + 1)}
+                disabled={currentStep === 1 && sourcePlatform === ""}
+              >
                 Next Step
               </Button>
             ) : (
