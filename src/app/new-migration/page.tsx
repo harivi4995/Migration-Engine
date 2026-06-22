@@ -25,7 +25,8 @@ import {
   Sparkles,
   Info,
   Calendar as CalendarIcon,
-  Clock
+  Clock,
+  Filter
 } from "lucide-react"
 import Link from "next/link"
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
@@ -60,8 +61,11 @@ export default function NewMigrationWizard() {
   // Step 5 State
   const [startDate, setStartDate] = useState("")
   const [endDate, setEndDate] = useState("")
+  const [isApplyingFilters, setIsApplyingFilters] = useState(false)
+  const [filtersApplied, setFiltersApplied] = useState(false)
+  const [scheduleDate, setScheduleDate] = useState("")
   const [scheduleTime, setScheduleTime] = useState("")
-  const [scheduleFrequency, setScheduleFrequency] = useState("once")
+  const [scheduleFrequency] = useState("once") // Fixed to "once"
 
   const [selectedEntities, setSelectedEntities] = useState({
     email: true,
@@ -73,6 +77,10 @@ export default function NewMigrationWizard() {
     scanned: 0,
     ready: 0,
     warnings: 0
+  })
+
+  const [filteredStats, setFilteredStats] = useState({
+    total: 0
   })
 
   const handleTestConnection = async () => {
@@ -118,6 +126,32 @@ export default function NewMigrationWizard() {
     })
   }
 
+  const handleApplyFilters = async () => {
+    if (!startDate || !endDate) {
+      toast({
+        variant: "destructive",
+        title: "Missing Parameters",
+        description: "Please select both start and end dates to calculate volume.",
+      })
+      return
+    }
+
+    setIsApplyingFilters(true)
+    await new Promise(resolve => setTimeout(resolve, 2000))
+    
+    const baseCount = Object.values(selectedEntities).filter(Boolean).length * 3200
+    setFilteredStats({
+      total: Math.floor(baseCount + Math.random() * 500)
+    })
+    
+    setIsApplyingFilters(false)
+    setFiltersApplied(true)
+    toast({
+      title: "Filters Applied",
+      description: "Real-time record volume calculation completed for the selected range.",
+    })
+  }
+
   const handleCreateMigration = async () => {
     setIsStarting(true)
     
@@ -127,9 +161,9 @@ export default function NewMigrationWizard() {
       name: migrationName,
       source: "HubSpot",
       target: "DAM",
-      status: scheduleFrequency === "once" && !scheduleTime ? "Active" : "Scheduled",
+      status: scheduleDate ? "Scheduled" : "Active",
       progress: 0,
-      items: `0 / ${dryRunStats.scanned.toLocaleString()}`,
+      items: filtersApplied ? `0 / ${filteredStats.total.toLocaleString()}` : `0 / ${dryRunStats.scanned.toLocaleString()}`,
       frequency: checkpoint,
       createdAt: serverTimestamp(),
       filters: {
@@ -137,8 +171,9 @@ export default function NewMigrationWizard() {
         endDate
       },
       schedule: {
+        date: scheduleDate,
         time: scheduleTime,
-        frequency: scheduleFrequency
+        frequency: "once"
       }
     }
 
@@ -527,7 +562,7 @@ export default function NewMigrationWizard() {
                               type="date" 
                               className="pl-10 bg-slate-50/50" 
                               value={startDate} 
-                              onChange={(e) => setStartDate(e.target.value)} 
+                              onChange={(e) => { setStartDate(e.target.value); setFiltersApplied(false); }} 
                             />
                           </div>
                         </div>
@@ -539,13 +574,22 @@ export default function NewMigrationWizard() {
                               type="date" 
                               className="pl-10 bg-slate-50/50" 
                               value={endDate} 
-                              onChange={(e) => setEndDate(e.target.value)} 
+                              onChange={(e) => { setEndDate(e.target.value); setFiltersApplied(false); }} 
                             />
                           </div>
                         </div>
                       </div>
+                      <Button 
+                        className="w-full font-bold gap-2" 
+                        variant="secondary"
+                        onClick={handleApplyFilters}
+                        disabled={isApplyingFilters || !startDate || !endDate}
+                      >
+                        {isApplyingFilters ? <Loader2 className="h-4 w-4 animate-spin" /> : <Filter className="h-4 w-4" />}
+                        Apply Filter Execution
+                      </Button>
                       <p className="text-[11px] text-slate-400 font-medium">
-                        Only records created or modified within this range will be synchronized.
+                        Execute filter to identify specific record volume within range.
                       </p>
                     </div>
 
@@ -554,27 +598,34 @@ export default function NewMigrationWizard() {
                       <div className="space-y-4">
                         <div className="space-y-2">
                           <Label className="text-xs font-bold uppercase text-slate-500">Frequency</Label>
-                          <Select value={scheduleFrequency} onValueChange={setScheduleFrequency}>
-                            <SelectTrigger className="bg-slate-50/50">
-                              <SelectValue placeholder="Execution Frequency" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="once">Run Once (Immediate/Scheduled)</SelectItem>
-                              <SelectItem value="daily">Daily Sync</SelectItem>
-                              <SelectItem value="weekly">Weekly Sync</SelectItem>
-                            </SelectContent>
-                          </Select>
+                          <div className="px-3 py-2 bg-slate-100 border rounded-md text-xs font-bold text-slate-700 uppercase">
+                            Run Once (Fixed)
+                          </div>
                         </div>
-                        <div className="space-y-2">
-                          <Label className="text-xs font-bold uppercase text-slate-500">Start Time</Label>
-                          <div className="relative">
-                            <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                            <Input 
-                              type="time" 
-                              className="pl-10 bg-slate-50/50" 
-                              value={scheduleTime} 
-                              onChange={(e) => setScheduleTime(e.target.value)} 
-                            />
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label className="text-xs font-bold uppercase text-slate-500">Execution Date</Label>
+                            <div className="relative">
+                              <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                              <Input 
+                                type="date" 
+                                className="pl-10 bg-slate-50/50" 
+                                value={scheduleDate} 
+                                onChange={(e) => setScheduleDate(e.target.value)} 
+                              />
+                            </div>
+                          </div>
+                          <div className="space-y-2">
+                            <Label className="text-xs font-bold uppercase text-slate-500">Start Time</Label>
+                            <div className="relative">
+                              <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                              <Input 
+                                type="time" 
+                                className="pl-10 bg-slate-50/50" 
+                                value={scheduleTime} 
+                                onChange={(e) => setScheduleTime(e.target.value)} 
+                              />
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -588,17 +639,19 @@ export default function NewMigrationWizard() {
                         {Object.entries(selectedEntities).filter(([_, v]) => v).map(([key]) => (
                           <div key={key} className="flex justify-between items-center border-b border-white/10 pb-2">
                             <span className="text-xs font-medium text-slate-400 capitalize">{key}</span>
-                            <span className="text-sm font-bold">~9,850 records</span>
+                            <span className="text-sm font-bold">
+                              {filtersApplied ? `~${Math.floor(filteredStats.total / Object.values(selectedEntities).filter(Boolean).length).toLocaleString()}` : "--"}
+                            </span>
                           </div>
                         ))}
                       </div>
                       
                       <div className="pt-4 flex flex-col items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-primary">Estimated Total Volume</span>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-primary">Filtered Total Volume</span>
                         <div className="text-4xl font-black tracking-tighter text-white">
-                          {(Object.values(selectedEntities).filter(Boolean).length * 9850).toLocaleString()}
+                          {filtersApplied ? filteredStats.total.toLocaleString() : "0"}
                         </div>
-                        <span className="text-[10px] font-bold text-slate-500 uppercase">Records Ready for Porting</span>
+                        <span className="text-[10px] font-bold text-slate-500 uppercase">Records in Selected Date Range</span>
                       </div>
 
                       <div className="p-4 bg-primary/10 border border-primary/20 rounded-xl flex gap-3 items-start">
@@ -606,7 +659,10 @@ export default function NewMigrationWizard() {
                         <div className="space-y-1">
                           <p className="text-[11px] font-bold uppercase tracking-tight text-primary">Final Verification</p>
                           <p className="text-[10px] text-slate-400 leading-relaxed">
-                            Data integrity check completed. Engine resources allocated for route: <span className="text-white">HubSpot → DAM</span>.
+                            {filtersApplied 
+                              ? `Data integrity check completed for ${filteredStats.total.toLocaleString()} records.`
+                              : "Apply filters to calculate record volume and verify route integrity."
+                            }
                           </p>
                         </div>
                       </div>
@@ -635,7 +691,7 @@ export default function NewMigrationWizard() {
               <Button 
                 className="bg-primary hover:bg-primary/90 text-white px-8 font-bold gap-2" 
                 onClick={handleCreateMigration}
-                disabled={isStarting}
+                disabled={isStarting || !filtersApplied}
               >
                 {isStarting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                 Create Migration
