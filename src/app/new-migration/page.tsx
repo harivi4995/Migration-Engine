@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Button } from "@/components/ui/button"
@@ -46,17 +47,17 @@ export default function NewMigrationWizard() {
   const [sourceVerified, setSourceVerified] = useState(false)
   const [targetVerified, setTargetVerified] = useState(false)
   
+  const [selectedEntities, setSelectedEntities] = useState({
+    email: true,
+    landing: true,
+    forms: true
+  })
+
   const [dryRunStats, setDryRunStats] = useState({
     scanned: 0,
     ready: 0,
     warnings: 0
   })
-
-  const checks = [
-    { label: "Source API connectivity verified", status: "PASS" },
-    { label: "Schema compatibility confirmed", status: "PASS" },
-    { label: "API rate limit capacity is within bounds", status: "PASS" },
-  ]
 
   const handleTestConnection = async () => {
     setIsTestingConnection(true)
@@ -85,11 +86,15 @@ export default function NewMigrationWizard() {
   const handleExecuteDryRun = async () => {
     setIsDryRunning(true)
     await new Promise(resolve => setTimeout(resolve, 2500))
+    
+    // Simulate data based on selection
+    const count = Object.values(selectedEntities).filter(Boolean).length
     setDryRunStats({
-      scanned: 28065,
-      ready: 27845,
-      warnings: 220
+      scanned: 10000 * count,
+      ready: 9850 * count,
+      warnings: 150 * count
     })
+    
     setHasRunDryRun(true)
     setIsDryRunning(false)
     toast({
@@ -119,6 +124,24 @@ export default function NewMigrationWizard() {
     { id: "email", label: "Email Templates" },
     { id: "landing", label: "Landing Pages" },
     { id: "forms", label: "Forms" },
+  ]
+
+  const preFlightChecks = [
+    { 
+      label: `Source: ${sourcePlatform || 'Pending'} Connection`, 
+      status: sourceVerified ? "PASS" : "FAIL" 
+    },
+    { 
+      label: `Target: ${targetPlatform || 'Pending'} Authentication`, 
+      status: targetVerified ? "PASS" : "FAIL" 
+    },
+    { 
+      label: `Scope: Access Check (${Object.entries(selectedEntities)
+        .filter(([_, v]) => v)
+        .map(([k]) => k.charAt(0).toUpperCase() + k.slice(1))
+        .join(", ")})`, 
+      status: hasRunDryRun ? "PASS" : "READY" 
+    },
   ]
 
   const isNextDisabled = () => {
@@ -305,7 +328,13 @@ export default function NewMigrationWizard() {
                       <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Migration Scope</p>
                       {entities.map(e => (
                         <div key={e.id} className="flex items-center gap-3">
-                          <Checkbox id={e.id} defaultChecked />
+                          <Checkbox 
+                            id={e.id} 
+                            checked={selectedEntities[e.id as keyof typeof selectedEntities]}
+                            onCheckedChange={(checked) => {
+                              setSelectedEntities(prev => ({ ...prev, [e.id]: !!checked }))
+                            }}
+                          />
                           <Label htmlFor={e.id} className="text-sm font-medium">{e.label}</Label>
                         </div>
                       ))}
@@ -339,17 +368,21 @@ export default function NewMigrationWizard() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
                   <div className="space-y-4">
                     <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-500 mb-6">PRE-FLIGHT RESULTS</p>
-                    {checks.map((c, i) => (
-                      <div key={i} className="flex items-center gap-4">
-                        <Badge className={cn(
-                          "px-4 py-1 text-[10px] font-black tracking-wider uppercase rounded-full border-none min-w-[60px] flex justify-center",
-                          c.status === 'PASS' ? 'bg-teal-500 text-white' : 'bg-amber-500 text-white'
-                        )}>
-                          {c.status}
-                        </Badge>
-                        <span className="text-sm font-medium text-slate-600">{c.label}</span>
-                      </div>
-                    ))}
+                    <div className="space-y-4">
+                      {preFlightChecks.map((c, i) => (
+                        <div key={i} className="flex items-center gap-4">
+                          <Badge className={cn(
+                            "px-4 py-1 text-[10px] font-black tracking-wider uppercase rounded-full border-none min-w-[80px] flex justify-center",
+                            c.status === 'PASS' ? 'bg-teal-500 text-white' : 
+                            c.status === 'READY' ? 'bg-blue-500 text-white' : 
+                            'bg-amber-500 text-white'
+                          )}>
+                            {c.status}
+                          </Badge>
+                          <span className="text-sm font-medium text-slate-600">{c.label}</span>
+                        </div>
+                      ))}
+                    </div>
                     
                     <div className="mt-8 pt-6 border-t border-slate-100">
                       <p className="text-[10px] font-bold uppercase text-slate-400 mb-3">Planned Route</p>
