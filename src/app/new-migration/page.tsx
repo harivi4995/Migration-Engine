@@ -20,8 +20,7 @@ import {
   Play,
   Loader2,
   ArrowLeftRight,
-  ShieldCheck,
-  Signal
+  ShieldCheck
 } from "lucide-react"
 import Link from "next/link"
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
@@ -114,11 +113,9 @@ export default function NewMigrationWizard() {
   ]
 
   const entities = [
-    { id: "email", label: "Email Templates", records: 12500 },
-    { id: "lists", label: "Marketing Lists", records: 8900 },
-    { id: "automation", label: "Automation Workflows", records: 2100 },
-    { id: "landing", label: "Landing Pages", records: 3000 },
-    { id: "forms", label: "Forms", records: 1565 },
+    { id: "email", label: "Email Templates" },
+    { id: "landing", label: "Landing Pages" },
+    { id: "forms", label: "Forms" },
   ]
 
   const isNextDisabled = () => {
@@ -303,7 +300,7 @@ export default function NewMigrationWizard() {
                       {entities.map(e => (
                         <div key={e.id} className="flex items-center gap-3">
                           <Checkbox id={e.id} defaultChecked />
-                          <Label htmlFor={e.id} className="text-sm font-medium">{e.label} ({e.records.toLocaleString()} recs)</Label>
+                          <Label htmlFor={e.id} className="text-sm font-medium">{e.label}</Label>
                         </div>
                       ))}
                    </div>
