@@ -1,3 +1,4 @@
+
 "use client"
 
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
@@ -22,9 +23,10 @@ import {
   FileSearch,
   ArrowLeftRight,
   Plus,
-  MapPin
+  MapPin,
+  Loader2
 } from "lucide-react"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { 
   DropdownMenu, 
   DropdownMenuContent, 
@@ -32,14 +34,8 @@ import {
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu"
 import Link from "next/link"
-
-const initialMigrations = [
-  { id: "MIG-2026-001", name: "Core Inventory Sync", source: "AWS RDS", target: "Snowflake", status: "Active", progress: 45, items: "12,400 / 25,000", frequency: "1,000" },
-  { id: "MIG-2026-002", name: "Customer Auth Migration", source: "Firebase", target: "PostgreSQL", status: "Completed", progress: 100, items: "8,922 / 8,922", frequency: "2,000" },
-  { id: "MIG-2026-003", name: "Legacy Sales Export", source: "CSV/S3", target: "BigQuery", status: "Failed", progress: 12, items: "1,200 / 10,000", frequency: "500" },
-  { id: "MIG-2026-004", name: "Image Metadata Port", source: "MongoDB", target: "Redis", status: "Active", progress: 78, items: "155,000 / 200,000", frequency: "1,000" },
-  { id: "MIG-2026-005", name: "Audit Log Archival", source: "MySQL", target: "S3 Cold Storage", status: "Scheduled", progress: 0, items: "0 / 5,000,000", frequency: "10,000" },
-]
+import { useFirestore, useCollection } from "@/firebase"
+import { collection, query, orderBy } from "firebase/firestore"
 
 export function RouteDisplay({ source, target }: { source: string, target: string }) {
   return (
@@ -57,10 +53,31 @@ export function RouteDisplay({ source, target }: { source: string, target: strin
 
 export default function MigrationsPage() {
   const [searchTerm, setSearchTerm] = useState("")
+  const db = useFirestore()
   
-  const filteredMigrations = initialMigrations.filter(m => 
+  const migrationsQuery = useMemo(() => {
+    return query(collection(db, "migrations"), orderBy("createdAt", "desc"))
+  }, [db])
+  
+  const { data: dbMigrations, loading } = useCollection(migrationsQuery)
+
+  const initialMigrations = [
+    { jobId: "MIG-2026-001", name: "Core Inventory Sync", source: "AWS RDS", target: "Snowflake", status: "Active", progress: 45, items: "12,400 / 25,000", frequency: "1,000" },
+    { jobId: "MIG-2026-002", name: "Customer Auth Migration", source: "Firebase", target: "PostgreSQL", status: "Completed", progress: 100, items: "8,922 / 8,922", frequency: "2,000" },
+    { jobId: "MIG-2026-003", name: "Legacy Sales Export", source: "CSV/S3", target: "BigQuery", status: "Failed", progress: 12, items: "1,200 / 10,000", frequency: "500" },
+    { jobId: "MIG-2026-004", name: "Image Metadata Port", source: "MongoDB", target: "Redis", status: "Active", progress: 78, items: "155,000 / 200,000", frequency: "1,000" },
+    { jobId: "MIG-2026-005", name: "Audit Log Archival", source: "MySQL", target: "S3 Cold Storage", status: "Scheduled", progress: 0, items: "0 / 5,000,000", frequency: "10,000" },
+  ]
+
+  // Combine initial demo data with database data for a full list
+  const allMigrations = useMemo(() => {
+    const dbItems = dbMigrations || []
+    return [...dbItems, ...initialMigrations]
+  }, [dbMigrations])
+
+  const filteredMigrations = allMigrations.filter(m => 
     m.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    m.id.toLowerCase().includes(searchTerm.toLowerCase())
+    m.jobId.toLowerCase().includes(searchTerm.toLowerCase())
   )
 
   return (
@@ -93,6 +110,7 @@ export default function MigrationsPage() {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
+            {loading && <div className="flex items-center gap-2 text-xs font-bold text-slate-400"><Loader2 className="h-3 w-3 animate-spin" /> Syncing Engine Data...</div>}
           </div>
 
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
@@ -109,8 +127,8 @@ export default function MigrationsPage() {
               </TableHeader>
               <TableBody>
                 {filteredMigrations.map((job) => (
-                  <TableRow key={job.id} className="group hover:bg-slate-50 transition-colors">
-                    <TableCell className="font-code text-xs font-semibold text-primary">{job.id}</TableCell>
+                  <TableRow key={job.jobId} className="group hover:bg-slate-50 transition-colors">
+                    <TableCell className="font-code text-xs font-semibold text-primary">{job.jobId}</TableCell>
                     <TableCell>
                       <div className="flex flex-col">
                         <span className="font-semibold text-sm">{job.name}</span>
@@ -148,12 +166,12 @@ export default function MigrationsPage() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-48">
                           <DropdownMenuItem className="gap-2" asChild>
-                            <Link href={`/migrations/${job.id}`}>
+                            <Link href={`/migrations/${job.jobId}`}>
                               <FileSearch className="h-4 w-4" /> View Details
                             </Link>
                           </DropdownMenuItem>
                           <DropdownMenuItem className="gap-2" asChild>
-                            <Link href={`/checkpoints?jobId=${job.id}&frequency=${job.frequency}`}>
+                            <Link href={`/checkpoints?jobId=${job.jobId}&frequency=${job.frequency}`}>
                               <MapPin className="h-4 w-4" /> Manage Checkpoints
                             </Link>
                           </DropdownMenuItem>

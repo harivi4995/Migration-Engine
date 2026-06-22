@@ -13,6 +13,23 @@
         "lastLogin": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "email"]
+    },
+    "MigrationJob": {
+      "title": "Migration Job",
+      "description": "A record of a data migration task",
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string" },
+        "name": { "type": "string" },
+        "source": { "type": "string" },
+        "target": { "type": "string" },
+        "status": { "type": "string", "enum": ["Active", "Completed", "Failed", "Scheduled"] },
+        "progress": { "type": "number" },
+        "items": { "type": "string" },
+        "frequency": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jobId", "name", "source", "target", "status"]
     }
   },
   "auth": {
@@ -22,6 +39,10 @@
     "/users/{userId}": {
       "schema": "#/entities/UserProfile",
       "description": "User profile document"
+    },
+    "/migrations/{migrationId}": {
+      "schema": "#/entities/MigrationJob",
+      "description": "Migration job records"
     }
   }
 }

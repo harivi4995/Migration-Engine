@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Button } from "@/components/ui/button"
@@ -17,7 +18,7 @@ import {
   CheckSquare, 
   CheckCircle2, 
   RotateCcw,
-  Play,
+  Plus,
   Loader2,
   ArrowLeftRight,
   ShieldCheck,
@@ -31,10 +32,15 @@ import { useState } from "react"
 import { cn } from "@/lib/utils"
 import { useToast } from "@/hooks/use-toast"
 import { useRouter } from "next/navigation"
+import { useFirestore } from "@/firebase"
+import { collection, addDoc, serverTimestamp } from "firebase/firestore"
+import { errorEmitter } from "@/firebase/error-emitter"
+import { FirestorePermissionError } from "@/firebase/errors"
 
 export default function NewMigrationWizard() {
   const { toast } = useToast()
   const router = useRouter()
+  const db = useFirestore()
   const [currentStep, setCurrentStep] = useState(1)
   const [migrationName, setMigrationName] = useState("")
   const [sourcePlatform, setSourcePlatform] = useState("")
@@ -89,7 +95,6 @@ export default function NewMigrationWizard() {
     setIsDryRunning(true)
     await new Promise(resolve => setTimeout(resolve, 2500))
     
-    // Simulate data based on selection
     const count = Object.values(selectedEntities).filter(Boolean).length
     setDryRunStats({
       scanned: 10000 * count,
@@ -105,14 +110,39 @@ export default function NewMigrationWizard() {
     })
   }
 
-  const handleStartMigration = async () => {
+  const handleCreateMigration = async () => {
     setIsStarting(true)
-    toast({
-      title: "Initializing Pipeline",
-      description: `Allocating engine resources for MIG-2026-006 (${sourcePlatform} to ${targetPlatform})...`,
-    })
-    await new Promise(resolve => setTimeout(resolve, 1500))
-    router.push(`/migrations/MIG-2026-006?source=${sourcePlatform}&target=${targetPlatform}`)
+    
+    const jobId = `MIG-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`
+    const migrationData = {
+      jobId,
+      name: migrationName,
+      source: sourcePlatform,
+      target: targetPlatform,
+      status: "Active",
+      progress: 0,
+      items: `0 / ${dryRunStats.scanned.toLocaleString()}`,
+      frequency: checkpoint,
+      createdAt: serverTimestamp()
+    }
+
+    addDoc(collection(db, "migrations"), migrationData)
+      .then(() => {
+        toast({
+          title: "Migration Created",
+          description: `Allocated engine resources for ${jobId}. Redirecting to dashboard...`,
+        })
+        router.push("/migrations")
+      })
+      .catch(async (error) => {
+        const permissionError = new FirestorePermissionError({
+          path: "migrations",
+          operation: "create",
+          requestResourceData: migrationData
+        })
+        errorEmitter.emit('permission-error', permissionError)
+        setIsStarting(false)
+      })
   }
 
   const steps = [
@@ -479,11 +509,11 @@ export default function NewMigrationWizard() {
             ) : (
               <Button 
                 className="bg-primary hover:bg-primary/90 text-white px-8 font-bold gap-2" 
-                onClick={handleStartMigration}
+                onClick={handleCreateMigration}
                 disabled={isNextDisabled() || isStarting}
               >
-                {isStarting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
-                Start Live Migration
+                {isStarting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                Create Migration
               </Button>
             )}
           </div>
