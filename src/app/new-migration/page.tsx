@@ -36,7 +36,7 @@ import { cn } from "@/lib/utils"
 import { useToast } from "@/hooks/use-toast"
 import { useRouter } from "next/navigation"
 import { useFirestore } from "@/firebase"
-import { collection, addDoc, serverTimestamp } from "firebase/firestore"
+import { collection, addDoc } from "firebase/firestore"
 import { errorEmitter } from "@/firebase/error-emitter"
 import { FirestorePermissionError } from "@/firebase/errors"
 
@@ -73,16 +73,15 @@ export default function NewMigrationWizard() {
   })
 
   const [dryRunStats, setDryRunStats] = useState({
-    scanned: 0,
-    ready: 0,
-    warnings: 0
+    scanned: 30000,
+    ready: 29550,
+    warnings: 450
   })
 
   const [filteredStats, setFilteredStats] = useState({
     total: 0
   })
 
-  // Volume logic for Step 5
   const displayVolume = useMemo(() => {
     if (filtersApplied) return filteredStats.total;
     return dryRunStats.scanned;
@@ -182,14 +181,8 @@ export default function NewMigrationWizard() {
       }
     }
 
+    // Fire-and-forget for immediate UI response
     addDoc(collection(db, "migrations"), migrationData)
-      .then(() => {
-        toast({
-          title: "Migration Created",
-          description: `Allocated engine resources for ${jobId}.`,
-        })
-        router.push("/migrations")
-      })
       .catch((error) => {
         const permissionError = new FirestorePermissionError({
           path: "migrations",
@@ -197,8 +190,13 @@ export default function NewMigrationWizard() {
           requestResourceData: migrationData
         })
         errorEmitter.emit('permission-error', permissionError)
-        setIsStarting(false)
       })
+
+    toast({
+      title: "Migration Created",
+      description: `Allocated engine resources for ${jobId}.`,
+    })
+    router.push("/migrations")
   }
 
   const steps = [
