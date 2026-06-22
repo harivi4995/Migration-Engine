@@ -150,7 +150,7 @@ export default function NewMigrationWizard() {
                   <div className={cn(
                     "h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-colors",
                     step.num === currentStep ? "bg-primary border-primary text-white" : 
-                    step.num < currentStep ? "bg-teal-500 border-teal-500 text-white" :
+                    step.num < currentStep ? "bg-teal-50 border-teal-50 text-white" :
                     "border-slate-300 text-slate-400"
                   )}>
                     {step.num < currentStep ? <CheckCircle2 className="h-5 w-5" /> : step.num}
@@ -308,11 +308,15 @@ export default function NewMigrationWizard() {
                       <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Execution Settings</p>
                       <div className="space-y-4">
                         <div className="space-y-2">
+                          <Label className="text-xs font-bold uppercase text-slate-500">Migration Mode</Label>
+                          <Input value="Phased (Recommended)" disabled className="bg-slate-100 font-semibold" />
+                        </div>
+                        <div className="space-y-2">
                           <Label className="text-xs font-bold uppercase text-slate-500">Batch Size</Label>
                           <Input defaultValue="500" />
                         </div>
                         <div className="space-y-2">
-                          <Label className="text-xs font-bold uppercase text-slate-500">Checkpoint (recs)</Label>
+                          <Label className="text-xs font-bold uppercase text-slate-500">Checkpoint (records)</Label>
                           <Input defaultValue="1000" />
                         </div>
                       </div>
