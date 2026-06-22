@@ -1,3 +1,6 @@
+
+"use client"
+
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -18,8 +21,33 @@ import {
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { RouteDisplay } from "./migrations/page"
+import { useUser } from "@/firebase"
+import { useRouter } from "next/navigation"
+import { useEffect } from "react"
 
 export default function Dashboard() {
+  const { user, loading } = useUser()
+  const router = useRouter()
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push('/login')
+    }
+  }, [user, loading, router])
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-950 text-white">
+        <div className="flex flex-col items-center gap-4">
+          <div className="h-12 w-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">Initializing Engine...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (!user) return null
+
   const stats = [
     { label: "Total Migrations", value: "1,284", icon: BarChart3, color: "text-blue-600", bg: "bg-blue-100" },
     { label: "Active/Running", value: "12", icon: Activity, color: "text-accent", bg: "bg-teal-100" },
