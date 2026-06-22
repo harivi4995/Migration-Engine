@@ -231,17 +231,12 @@ export default function NewMigrationWizard() {
                         <SelectValue placeholder="Select Target" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Resulticks">Resulticks Instance</SelectItem>
-                        <SelectItem value="Snowflake">Snowflake</SelectItem>
-                        <SelectItem value="PostgreSQL">PostgreSQL</SelectItem>
-                        <SelectItem value="BigQuery">BigQuery</SelectItem>
-                        <SelectItem value="Redis">Redis</SelectItem>
-                        <SelectItem value="S3 Cold Storage">S3 Cold Storage</SelectItem>
+                        <SelectItem value="DAM">DAM</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
-                  {targetPlatform !== "" && (
+                  {targetPlatform === "DAM" && (
                     <div className="pt-4 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
                       <div className="space-y-2">
                         <Label className="text-xs font-bold uppercase text-slate-500">Target API Key / Secret</Label>
