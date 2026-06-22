@@ -33,8 +33,8 @@ export default function NewMigrationWizard() {
   const { toast } = useToast()
   const router = useRouter()
   const [currentStep, setCurrentStep] = useState(1)
-  const [sourcePlatform, setSourcePlatform] = useState("AWS RDS")
-  const [targetPlatform, setTargetPlatform] = useState("Snowflake")
+  const [sourcePlatform, setSourcePlatform] = useState("Hubspot")
+  const [targetPlatform, setTargetPlatform] = useState("Resulticks")
   const [isDryRunning, setIsDryRunning] = useState(false)
   const [isStarting, setIsStarting] = useState(false)
   const [isTestingConnection, setIsTestingConnection] = useState(false)
@@ -58,7 +58,7 @@ export default function NewMigrationWizard() {
     setIsTestingConnection(false)
     toast({
       title: "Connection Successful",
-      description: `Successfully authenticated with ${sourcePlatform}. All endpoints are reachable.`,
+      description: `Successfully authenticated with ${sourcePlatform} via Private App Token.`,
     })
   }
 
@@ -94,7 +94,7 @@ export default function NewMigrationWizard() {
       description: `Allocating engine resources for MIG-2026-006 (${sourcePlatform} to ${targetPlatform})...`,
     })
     await new Promise(resolve => setTimeout(resolve, 1500))
-    router.push('/migrations/MIG-2026-006')
+    router.push(`/migrations/MIG-2026-006?source=${sourcePlatform}&target=${targetPlatform}`)
   }
 
   const steps = [
@@ -106,9 +106,9 @@ export default function NewMigrationWizard() {
 
   const entities = [
     { id: "email", label: "Email Templates", records: 12500 },
-    { id: "lists", label: "Marketing Lists", records: 8400 },
+    { id: "lists", label: "Marketing Lists", records: 8900 },
     { id: "automation", label: "Automation Workflows", records: 2100 },
-    { id: "landing", label: "Landing Pages", records: 3500 },
+    { id: "landing", label: "Landing Pages", records: 3000 },
     { id: "forms", label: "Forms", records: 1565 },
   ]
 
@@ -171,20 +171,17 @@ export default function NewMigrationWizard() {
                         <SelectValue placeholder="Select Source" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="AWS RDS">AWS RDS</SelectItem>
-                        <SelectItem value="Firebase">Firebase</SelectItem>
-                        <SelectItem value="CSV/S3">CSV/S3</SelectItem>
-                        <SelectItem value="MongoDB">MongoDB</SelectItem>
-                        <SelectItem value="MySQL">MySQL</SelectItem>
-                        <SelectItem value="HubSpot">HubSpot</SelectItem>
-                        <SelectItem value="Salesforce">Salesforce</SelectItem>
+                        <SelectItem value="Hubspot">Hubspot</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="pt-4 space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="auth-endpoint" className="text-xs font-bold uppercase tracking-tight text-slate-500">Connection Endpoint</Label>
-                      <Input id="auth-endpoint" placeholder="db-cluster-node-01.aws.internal" className="bg-slate-50/50" />
+                      <Label className="text-sm font-semibold text-slate-600">Private App Token *</Label>
+                      <Input type="password" placeholder="••••••••••••••••••••••••••••••••" className="border-orange-200 focus-visible:ring-orange-200 bg-slate-50/50" />
+                      <p className="text-[11px] text-slate-400 font-medium mt-1">
+                        HubSpot → Settings → Integrations → Private Apps → Create Private App
+                      </p>
                     </div>
                     <Button 
                       className="w-full bg-primary hover:bg-primary/90 text-white font-bold gap-2"
@@ -212,12 +209,12 @@ export default function NewMigrationWizard() {
                         <SelectValue placeholder="Select Target" />
                       </SelectTrigger>
                       <SelectContent>
+                        <SelectItem value="Resulticks">Resulticks Instance</SelectItem>
                         <SelectItem value="Snowflake">Snowflake</SelectItem>
                         <SelectItem value="PostgreSQL">PostgreSQL</SelectItem>
                         <SelectItem value="BigQuery">BigQuery</SelectItem>
                         <SelectItem value="Redis">Redis</SelectItem>
                         <SelectItem value="S3 Cold Storage">S3 Cold Storage</SelectItem>
-                        <SelectItem value="Resulticks">Resulticks Instance</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -242,7 +239,7 @@ export default function NewMigrationWizard() {
                 <div className="pb-2 border-b-2 border-slate-100">
                   <h2 className="text-lg font-bold text-slate-800">Step 3 - Select Entities to Migrate</h2>
                 </div>
-                <div className="grid grid-cols-2 gap-12">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
                    <div className="space-y-4">
                       <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Migration Scope</p>
                       {entities.map(e => (
@@ -301,7 +298,7 @@ export default function NewMigrationWizard() {
                   <div className="space-y-4">
                     <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-500 mb-6">DRY RUN SUMMARY</p>
                     <div className="p-10 bg-white rounded-3xl border border-slate-100 shadow-2xl shadow-slate-200/50">
-                      <div className="grid grid-cols-3 gap-1 items-baseline mb-10 text-center">
+                      <div className="grid grid-cols-3 gap-6 items-baseline mb-10">
                         <div className="flex flex-col items-center">
                           <span className="text-3xl font-black text-slate-900 tracking-tighter">{dryRunStats.scanned.toLocaleString()}</span>
                           <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mt-1">Scanned</span>
@@ -321,7 +318,7 @@ export default function NewMigrationWizard() {
                         onClick={handleReRunDryRun} 
                         disabled={isDryRunning}
                       >
-                        {isDryRunning ? <Loader2 className="h-5 w-5 animate-spin" /> : <RotateCcw className="h-5 w-5" />}
+                        {isDryRunning ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />}
                         Re-run Validation
                       </Button>
                     </div>
