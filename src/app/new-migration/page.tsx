@@ -35,6 +35,7 @@ export default function NewMigrationWizard() {
   const { toast } = useToast()
   const router = useRouter()
   const [currentStep, setCurrentStep] = useState(1)
+  const [migrationName, setMigrationName] = useState("")
   const [sourcePlatform, setSourcePlatform] = useState("")
   const [targetPlatform, setTargetPlatform] = useState("")
   const [isDryRunning, setIsDryRunning] = useState(false)
@@ -120,6 +121,16 @@ export default function NewMigrationWizard() {
     { id: "forms", label: "Forms", records: 1565 },
   ]
 
+  const isNextDisabled = () => {
+    if (currentStep === 1) {
+      return !migrationName.trim() || !sourcePlatform || !sourceVerified;
+    }
+    if (currentStep === 2) {
+      return !targetPlatform || !targetVerified;
+    }
+    return false;
+  }
+
   return (
     <SidebarProvider>
       <AppSidebar />
@@ -169,8 +180,16 @@ export default function NewMigrationWizard() {
                 </div>
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase text-slate-500">Migration Name</Label>
-                    <Input placeholder="Inventory Sync - Q3 2026" className="bg-slate-50/50" />
+                    <Label className="text-xs font-bold uppercase text-slate-500">
+                      Migration Name <span className="text-destructive">*</span>
+                    </Label>
+                    <Input 
+                      placeholder="Inventory Sync - Q3 2026" 
+                      className="bg-slate-50/50" 
+                      value={migrationName}
+                      onChange={(e) => setMigrationName(e.target.value)}
+                      required
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label className="text-xs font-bold uppercase text-slate-500">Source Platform</Label>
@@ -377,7 +396,7 @@ export default function NewMigrationWizard() {
               <Button 
                 className="bg-primary hover:bg-primary/90 text-white px-8 font-bold" 
                 onClick={() => setCurrentStep(prev => prev + 1)}
-                disabled={(currentStep === 1 && !sourceVerified) || (currentStep === 2 && !targetVerified)}
+                disabled={isNextDisabled()}
               >
                 Next Step
               </Button>
