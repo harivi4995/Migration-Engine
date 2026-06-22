@@ -20,7 +20,8 @@ import {
   Play,
   Loader2,
   ArrowLeftRight,
-  ShieldCheck
+  ShieldCheck,
+  Sparkles
 } from "lucide-react"
 import Link from "next/link"
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
@@ -38,6 +39,7 @@ export default function NewMigrationWizard() {
   const [sourcePlatform, setSourcePlatform] = useState("")
   const [targetPlatform, setTargetPlatform] = useState("")
   const [isDryRunning, setIsDryRunning] = useState(false)
+  const [hasRunDryRun, setHasRunDryRun] = useState(false)
   const [isStarting, setIsStarting] = useState(false)
   const [isTestingConnection, setIsTestingConnection] = useState(false)
   const [isTestingTarget, setIsTestingTarget] = useState(false)
@@ -45,9 +47,9 @@ export default function NewMigrationWizard() {
   const [targetVerified, setTargetVerified] = useState(false)
   
   const [dryRunStats, setDryRunStats] = useState({
-    scanned: 28065,
-    ready: 27845,
-    warnings: 220
+    scanned: 0,
+    ready: 0,
+    warnings: 0
   })
 
   const checks = [
@@ -80,18 +82,19 @@ export default function NewMigrationWizard() {
     })
   }
 
-  const handleReRunDryRun = async () => {
+  const handleExecuteDryRun = async () => {
     setIsDryRunning(true)
-    await new Promise(resolve => setTimeout(resolve, 2000))
+    await new Promise(resolve => setTimeout(resolve, 2500))
     setDryRunStats({
       scanned: 28065,
       ready: 27845,
       warnings: 220
     })
+    setHasRunDryRun(true)
     setIsDryRunning(false)
     toast({
       title: "Dry Run Completed",
-      description: "Validation checks and scan counts have been refreshed.",
+      description: "Entity validation and source scanning completed successfully.",
     })
   }
 
@@ -124,6 +127,9 @@ export default function NewMigrationWizard() {
     }
     if (currentStep === 2) {
       return !targetPlatform || !targetVerified;
+    }
+    if (currentStep === 4) {
+      return !hasRunDryRun;
     }
     return false;
   }
@@ -360,25 +366,39 @@ export default function NewMigrationWizard() {
                       <div className="grid grid-cols-1 gap-6 mb-8">
                         <div className="flex items-center justify-between border-b border-slate-50 pb-3">
                            <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Total Scanned</span>
-                           <span className="text-2xl font-black text-slate-900 tracking-tighter">{dryRunStats.scanned.toLocaleString()}</span>
+                           <span className="text-2xl font-black text-slate-900 tracking-tighter">
+                             {hasRunDryRun ? dryRunStats.scanned.toLocaleString() : "--"}
+                           </span>
                         </div>
                         <div className="flex items-center justify-between border-b border-slate-50 pb-3">
                            <span className="text-[10px] font-bold uppercase tracking-widest text-teal-600">Verified Ready</span>
-                           <span className="text-2xl font-black text-teal-600 tracking-tighter">{dryRunStats.ready.toLocaleString()}</span>
+                           <span className="text-2xl font-black text-teal-600 tracking-tighter">
+                             {hasRunDryRun ? dryRunStats.ready.toLocaleString() : "--"}
+                           </span>
                         </div>
                         <div className="flex items-center justify-between border-b border-slate-50 pb-3">
                            <span className="text-[10px] font-bold uppercase tracking-widest text-amber-600">Schema Warnings</span>
-                           <span className="text-2xl font-black text-amber-600 tracking-tighter">{dryRunStats.warnings.toLocaleString()}</span>
+                           <span className="text-2xl font-black text-amber-600 tracking-tighter">
+                             {hasRunDryRun ? dryRunStats.warnings.toLocaleString() : "--"}
+                           </span>
                         </div>
                       </div>
                       <Button 
-                        variant="outline" 
-                        className="w-full gap-3 font-bold py-6 rounded-xl border-blue-100 bg-white hover:bg-blue-50/50 transition-all text-primary" 
-                        onClick={handleReRunDryRun} 
+                        variant={hasRunDryRun ? "outline" : "default"} 
+                        className={cn(
+                          "w-full gap-3 font-bold py-6 rounded-xl transition-all",
+                          !hasRunDryRun ? "bg-primary text-white" : "border-blue-100 bg-white hover:bg-blue-50/50 text-primary"
+                        )}
+                        onClick={handleExecuteDryRun} 
                         disabled={isDryRunning}
                       >
-                        {isDryRunning ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />}
-                        Re-run Validation
+                        {isDryRunning ? (
+                          <><Loader2 className="h-4 w-4 animate-spin" /> Analyzing Entities...</>
+                        ) : hasRunDryRun ? (
+                          <><RotateCcw className="h-4 w-4" /> Re-run validation</>
+                        ) : (
+                          <><Sparkles className="h-4 w-4" /> Run Dry Run Validation</>
+                        )}
                       </Button>
                     </div>
                   </div>
@@ -405,7 +425,7 @@ export default function NewMigrationWizard() {
               <Button 
                 className="bg-primary hover:bg-primary/90 text-white px-8 font-bold gap-2" 
                 onClick={handleStartMigration}
-                disabled={isStarting}
+                disabled={isNextDisabled() || isStarting}
               >
                 {isStarting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
                 Start Live Migration
