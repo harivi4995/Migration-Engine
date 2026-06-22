@@ -187,7 +187,7 @@ export default function NewMigrationWizard() {
                   {sourcePlatform === "Hubspot" && (
                     <div className="pt-4 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Private App Token *</Label>
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">HubSpot Private App Token *</Label>
                         <Input type="password" placeholder="••••••••••••••••••••••••••••••••" className="border-orange-200 focus-visible:ring-orange-200 bg-slate-50/50" />
                         <p className="text-[11px] text-slate-400 font-medium mt-1">
                           HubSpot → Settings → Integrations → Private Apps → Create Private App
