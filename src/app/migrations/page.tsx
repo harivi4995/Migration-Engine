@@ -21,7 +21,7 @@ import {
   Square, 
   RotateCcw,
   FileSearch,
-  ArrowLeftRight,
+  ArrowRight,
   Plus,
   MapPin,
   Loader2
@@ -43,7 +43,7 @@ export function RouteDisplay({ source, target }: { source: string, target: strin
       <span className="px-2 py-0.5 bg-slate-50 text-[10px] font-bold text-slate-700 border border-slate-200 rounded">
         {source}
       </span>
-      <ArrowLeftRight className="h-3 w-3 text-slate-400" />
+      <ArrowRight className="h-3 w-3 text-slate-400" />
       <span className="px-2 py-0.5 bg-slate-50 text-[10px] font-bold text-slate-700 border border-slate-200 rounded">
         {target}
       </span>

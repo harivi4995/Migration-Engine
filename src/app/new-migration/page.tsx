@@ -20,7 +20,7 @@ import {
   RotateCcw,
   Plus,
   Loader2,
-  ArrowLeftRight,
+  ArrowRight,
   ShieldCheck,
   Sparkles,
   Info
@@ -440,7 +440,7 @@ export default function NewMigrationWizard() {
                       <p className="text-[10px] font-bold uppercase text-slate-400 mb-3">Planned Route</p>
                       <div className="flex items-center gap-2">
                         <Badge variant="outline" className="bg-slate-50 text-slate-700 font-bold">{sourcePlatform}</Badge>
-                        <ArrowLeftRight className="h-4 w-4 text-slate-400" />
+                        <ArrowRight className="h-4 w-4 text-slate-400" />
                         <Badge variant="outline" className="bg-slate-50 text-slate-700 font-bold">{targetPlatform}</Badge>
                       </div>
                     </div>
