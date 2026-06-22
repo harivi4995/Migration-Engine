@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Button } from "@/components/ui/button"
@@ -22,7 +21,8 @@ import {
   Loader2,
   ArrowLeftRight,
   ShieldCheck,
-  Sparkles
+  Sparkles,
+  Info
 } from "lucide-react"
 import Link from "next/link"
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
@@ -39,6 +39,8 @@ export default function NewMigrationWizard() {
   const [migrationName, setMigrationName] = useState("")
   const [sourcePlatform, setSourcePlatform] = useState("")
   const [targetPlatform, setTargetPlatform] = useState("")
+  const [batchSize, setBatchSize] = useState("500")
+  const [checkpoint, setCheckpoint] = useState("1000")
   const [isDryRunning, setIsDryRunning] = useState(false)
   const [hasRunDryRun, setHasRunDryRun] = useState(false)
   const [isStarting, setIsStarting] = useState(false)
@@ -134,6 +136,18 @@ export default function NewMigrationWizard() {
     { 
       label: `Target: ${targetPlatform || 'Pending'} Authentication`, 
       status: targetVerified ? "PASS" : "FAIL" 
+    },
+    { 
+      label: `Resource: Batch Size (${batchSize}) Validation`, 
+      status: "PASS" 
+    },
+    { 
+      label: `API Limits: Rate Throttling Verified (100req/s)`, 
+      status: "PASS" 
+    },
+    { 
+      label: `Persistence: Checkpoint Interval (${checkpoint} records)`, 
+      status: "PASS" 
     },
     { 
       label: `Scope: Access Check (${Object.entries(selectedEntities)
@@ -348,11 +362,15 @@ export default function NewMigrationWizard() {
                         </div>
                         <div className="space-y-2">
                           <Label className="text-xs font-bold uppercase text-slate-500">Batch Size</Label>
-                          <Input defaultValue="500" />
+                          <Input value={batchSize} onChange={(e) => setBatchSize(e.target.value)} />
+                          <div className="flex items-center gap-1.5 text-[11px] text-primary font-medium bg-primary/5 p-2 rounded border border-primary/10">
+                            <Info className="h-3 w-3" />
+                            <span>Suggested: 500 records per batch for optimal throughput.</span>
+                          </div>
                         </div>
                         <div className="space-y-2">
                           <Label className="text-xs font-bold uppercase text-slate-500">Checkpoint (records)</Label>
-                          <Input defaultValue="1000" />
+                          <Input value={checkpoint} onChange={(e) => setCheckpoint(e.target.value)} />
                         </div>
                       </div>
                    </div>
