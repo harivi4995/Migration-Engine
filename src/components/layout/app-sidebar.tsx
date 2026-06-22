@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -31,8 +30,7 @@ import {
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { useAuth, useUser } from "@/firebase"
-import { signOut } from "firebase/auth"
+import { useUser } from "@/firebase"
 
 const navigation = {
   main: [
@@ -49,12 +47,9 @@ const navigation = {
 export function AppSidebar() {
   const pathname = usePathname()
   const router = useRouter()
-  const { auth } = useAuth()
   const { user } = useUser()
 
-  const handleLogout = async () => {
-    if (!auth) return
-    await signOut(auth)
+  const handleLogout = () => {
     router.push("/login")
   }
 
@@ -110,7 +105,7 @@ export function AppSidebar() {
                 <User className="h-4 w-4" />
               </div>
               <div className="flex flex-col overflow-hidden">
-                <span className="text-xs font-bold text-white truncate">{user?.email?.split('@')[0] || 'Operator'}</span>
+                <span className="text-xs font-bold text-white truncate">{user?.email?.split('@')[0] || 'Demo_Operator'}</span>
                 <span className="text-[10px] font-medium text-slate-500 uppercase tracking-tighter">Authorized Admin</span>
               </div>
             </div>

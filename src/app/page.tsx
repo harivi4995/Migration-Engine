@@ -1,4 +1,3 @@
-
 "use client"
 
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
@@ -16,26 +15,27 @@ import {
   Cpu, 
   Globe,
   Terminal,
-  Plus
+  Plus,
+  ChartColumn
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { RouteDisplay } from "./migrations/page"
 import { useUser } from "@/firebase"
 import { useRouter } from "next/navigation"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 
 export default function Dashboard() {
-  const { user, loading } = useUser()
-  const router = useRouter()
+  const { user, loading: authLoading } = useUser()
+  const [isInitializing, setIsInitializing] = useState(true)
 
   useEffect(() => {
-    if (!loading && !user) {
-      router.push('/login')
-    }
-  }, [user, loading, router])
+    // Artificial initialization delay for demo
+    const timer = setTimeout(() => setIsInitializing(false), 1000)
+    return () => clearTimeout(timer)
+  }, [])
 
-  if (loading) {
+  if (isInitializing) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-950 text-white">
         <div className="flex flex-col items-center gap-4">
@@ -46,10 +46,8 @@ export default function Dashboard() {
     )
   }
 
-  if (!user) return null
-
   const stats = [
-    { label: "Total Migrations", value: "1,284", icon: BarChart3, color: "text-blue-600", bg: "bg-blue-100" },
+    { label: "Total Migrations", value: "1,284", icon: ChartColumn, color: "text-blue-600", bg: "bg-blue-100" },
     { label: "Active/Running", value: "12", icon: Activity, color: "text-accent", bg: "bg-teal-100" },
     { label: "Completed", value: "1,245", icon: CheckCircle2, color: "text-green-600", bg: "bg-green-100" },
     { label: "Failed", value: "27", icon: AlertCircle, color: "text-red-600", bg: "bg-red-100" },

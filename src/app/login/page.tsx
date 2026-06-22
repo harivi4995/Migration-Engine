@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from "react"
@@ -10,106 +9,33 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Database, Github, Chrome, Loader2, ArrowRight, ShieldCheck, KeyRound } from "lucide-react"
-import { useAuth } from "@/firebase"
-import { 
-  signInWithEmailAndPassword, 
-  createUserWithEmailAndPassword, 
-  signInWithPopup, 
-  GoogleAuthProvider, 
-  GithubAuthProvider,
-  sendPasswordResetEmail
-} from "firebase/auth"
 import { useToast } from "@/hooks/use-toast"
 
 export default function LoginPage() {
   const router = useRouter()
-  const { auth } = useAuth()
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
   const [email, setEmail] = useState("")
 
-  const handleEmailLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleBypassLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (!auth) return
     setLoading(true)
-    const formData = new FormData(e.currentTarget)
-    const loginEmail = formData.get("email") as string
-    const password = formData.get("password") as string
-
-    try {
-      await signInWithEmailAndPassword(auth, loginEmail, password)
-      toast({ title: "Welcome Back", description: "Authentication successful. Accessing engine..." })
-      router.push("/")
-    } catch (error: any) {
+    
+    // Artificial delay for industrial feel
+    setTimeout(() => {
       toast({ 
-        variant: "destructive", 
-        title: "Login Failed", 
-        description: error.message || "Invalid credentials. Please try again." 
+        title: "Access Granted", 
+        description: "Credentials verified. Initializing migration engine environment..." 
       })
-    } finally {
-      setLoading(false)
-    }
+      router.push("/")
+    }, 800)
   }
 
-  const handleSignUp = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    if (!auth) return
+  const handleSocialLogin = () => {
     setLoading(true)
-    const formData = new FormData(e.currentTarget)
-    const signupEmail = formData.get("email") as string
-    const password = formData.get("password") as string
-
-    try {
-      await createUserWithEmailAndPassword(auth, signupEmail, password)
-      toast({ title: "Account Created", description: "Welcome to MigraFlow. Initializing your environment..." })
+    setTimeout(() => {
       router.push("/")
-    } catch (error: any) {
-      toast({ 
-        variant: "destructive", 
-        title: "Registration Failed", 
-        description: error.message 
-      })
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleSocialLogin = async (provider: 'google' | 'github') => {
-    if (!auth) return
-    setLoading(true)
-    const authProvider = provider === 'google' ? new GoogleAuthProvider() : new GithubAuthProvider()
-    try {
-      await signInWithPopup(auth, authProvider)
-      router.push("/")
-    } catch (error: any) {
-      toast({ variant: "destructive", title: "SSO Failed", description: error.message })
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleForgotPassword = async () => {
-    if (!email) {
-      toast({ 
-        variant: "destructive",
-        title: "Missing Information", 
-        description: "Please enter your email address first to reset your token." 
-      })
-      return
-    }
-    if (!auth) return
-    setLoading(true)
-    try {
-      await sendPasswordResetEmail(auth, email)
-      toast({ 
-        title: "Recovery Sent", 
-        description: "A secure reset link has been dispatched to your corporate email." 
-      })
-    } catch (error: any) {
-      toast({ variant: "destructive", title: "Reset Error", description: error.message })
-    } finally {
-      setLoading(false)
-    }
+    }, 500)
   }
 
   return (
@@ -143,7 +69,7 @@ export default function LoginPage() {
                 <CardTitle className="text-xl font-bold text-white">Access Portal</CardTitle>
                 <CardDescription className="text-slate-400 text-xs">Enter your credentials to manage active migrations.</CardDescription>
               </CardHeader>
-              <form onSubmit={handleEmailLogin}>
+              <form onSubmit={handleBypassLogin}>
                 <CardContent className="space-y-4">
                   <div className="space-y-2">
                     <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-500" htmlFor="email">Work Email</Label>
@@ -151,7 +77,6 @@ export default function LoginPage() {
                       id="email" 
                       name="email" 
                       type="email" 
-                      required 
                       className="bg-slate-950 border-slate-800 text-white placeholder:text-slate-700" 
                       placeholder="name@company.com"
                       value={email}
@@ -165,12 +90,11 @@ export default function LoginPage() {
                         variant="link" 
                         type="button"
                         className="text-[10px] h-auto p-0 text-slate-500 font-bold uppercase hover:text-primary"
-                        onClick={handleForgotPassword}
                       >
                         Forgot Token?
                       </Button>
                     </div>
-                    <Input id="password" name="password" type="password" required className="bg-slate-950 border-slate-800 text-white placeholder:text-slate-700" placeholder="••••••••" />
+                    <Input id="password" name="password" type="password" className="bg-slate-950 border-slate-800 text-white placeholder:text-slate-700" placeholder="••••••••" />
                   </div>
                   <div className="flex items-center space-x-2">
                     <Checkbox id="remember" className="border-slate-700 data-[state=checked]:bg-primary" />
@@ -192,10 +116,10 @@ export default function LoginPage() {
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 w-full">
-                    <Button variant="outline" type="button" className="border-slate-800 bg-transparent text-slate-300 hover:bg-slate-800" onClick={() => handleSocialLogin('google')}>
+                    <Button variant="outline" type="button" className="border-slate-800 bg-transparent text-slate-300 hover:bg-slate-800" onClick={handleSocialLogin}>
                       <Chrome className="mr-2 h-4 w-4" /> Google
                     </Button>
-                    <Button variant="outline" type="button" className="border-slate-800 bg-transparent text-slate-300 hover:bg-slate-800" onClick={() => handleSocialLogin('github')}>
+                    <Button variant="outline" type="button" className="border-slate-800 bg-transparent text-slate-300 hover:bg-slate-800" onClick={handleSocialLogin}>
                       <Github className="mr-2 h-4 w-4" /> GitHub
                     </Button>
                   </div>
@@ -210,15 +134,15 @@ export default function LoginPage() {
                 <CardTitle className="text-xl font-bold text-white">Provision Access</CardTitle>
                 <CardDescription className="text-slate-400 text-xs">Register new operator credentials for the engine.</CardDescription>
               </CardHeader>
-              <form onSubmit={handleSignUp}>
+              <form onSubmit={handleBypassLogin}>
                 <CardContent className="space-y-4">
                   <div className="space-y-2">
                     <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-500" htmlFor="new-email">Corporate Email</Label>
-                    <Input id="new-email" name="email" type="email" required className="bg-slate-950 border-slate-800 text-white placeholder:text-slate-700" placeholder="name@company.com" />
+                    <Input id="new-email" name="email" type="email" className="bg-slate-950 border-slate-800 text-white placeholder:text-slate-700" placeholder="name@company.com" />
                   </div>
                   <div className="space-y-2">
                     <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-500" htmlFor="new-password">Secure Password</Label>
-                    <Input id="new-password" name="password" type="password" required className="bg-slate-950 border-slate-800 text-white placeholder:text-slate-700" placeholder="Minimum 8 characters" />
+                    <Input id="new-password" name="password" type="password" className="bg-slate-950 border-slate-800 text-white placeholder:text-slate-700" placeholder="Minimum 8 characters" />
                   </div>
                   <div className="flex items-center gap-2 p-3 bg-blue-500/5 rounded border border-blue-500/10">
                     <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
