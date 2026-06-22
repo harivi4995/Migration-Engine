@@ -62,14 +62,10 @@ export default function MigrationsPage() {
   const { data: dbMigrations, loading } = useCollection(migrationsQuery)
 
   const initialMigrations = [
-    { jobId: "MIG-2026-001", name: "Core Inventory Sync", source: "AWS RDS", target: "Snowflake", status: "Active", progress: 45, items: "12,400 / 25,000", frequency: "1,000" },
-    { jobId: "MIG-2026-002", name: "Customer Auth Migration", source: "Firebase", target: "PostgreSQL", status: "Completed", progress: 100, items: "8,922 / 8,922", frequency: "2,000" },
-    { jobId: "MIG-2026-003", name: "Legacy Sales Export", source: "CSV/S3", target: "BigQuery", status: "Failed", progress: 12, items: "1,200 / 10,000", frequency: "500" },
-    { jobId: "MIG-2026-004", name: "Image Metadata Port", source: "MongoDB", target: "Redis", status: "Active", progress: 78, items: "155,000 / 200,000", frequency: "1,000" },
-    { jobId: "MIG-2026-005", name: "Audit Log Archival", source: "MySQL", target: "S3 Cold Storage", status: "Scheduled", progress: 0, items: "0 / 5,000,000", frequency: "10,000" },
+    { jobId: "MIG-2026-001", name: "Core Inventory Sync", source: "AWS RDS", target: "Snowflake", status: "Active", progress: 45, items: "12,400 records", frequency: "1,000" },
+    { jobId: "MIG-2026-002", name: "Customer Auth Migration", source: "Firebase", target: "PostgreSQL", status: "Completed", progress: 100, items: "8,922 records", frequency: "2,000" },
   ]
 
-  // Combine initial demo data with database data for a full list
   const allMigrations = useMemo(() => {
     const dbItems = dbMigrations || []
     return [...dbItems, ...initialMigrations]
@@ -104,7 +100,7 @@ export default function MigrationsPage() {
             <div className="relative w-full md:w-96">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input 
-                placeholder="Search by ID, name, or source..." 
+                placeholder="Search migrations..." 
                 className="pl-10 bg-white"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -121,7 +117,7 @@ export default function MigrationsPage() {
                   <TableHead className="font-bold uppercase text-[10px] tracking-wider">Migration Job</TableHead>
                   <TableHead className="font-bold uppercase text-[10px] tracking-wider">Route</TableHead>
                   <TableHead className="font-bold uppercase text-[10px] tracking-wider">Status</TableHead>
-                  <TableHead className="w-[250px] font-bold uppercase text-[10px] tracking-wider">Progress</TableHead>
+                  <TableHead className="w-[200px] font-bold uppercase text-[10px] tracking-wider">Items</TableHead>
                   <TableHead className="text-right font-bold uppercase text-[10px] tracking-wider">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -130,10 +126,7 @@ export default function MigrationsPage() {
                   <TableRow key={job.jobId} className="group hover:bg-slate-50 transition-colors">
                     <TableCell className="font-code text-xs font-semibold text-primary">{job.jobId}</TableCell>
                     <TableCell>
-                      <div className="flex flex-col">
-                        <span className="font-semibold text-sm">{job.name}</span>
-                        <span className="text-[11px] text-muted-foreground">{job.items} records</span>
-                      </div>
+                      <span className="font-semibold text-sm">{job.name}</span>
                     </TableCell>
                     <TableCell>
                       <RouteDisplay source={job.source} target={job.target} />
@@ -143,19 +136,12 @@ export default function MigrationsPage() {
                         job.status === "Active" ? "default" :
                         job.status === "Completed" ? "secondary" :
                         job.status === "Failed" ? "destructive" : "outline"
-                      } className={`px-2 py-0.5 text-[10px] uppercase font-bold ${job.status === 'Active' ? 'bg-primary animate-pulse' : ''}`}>
+                      } className={cn("px-2 py-0.5 text-[10px] uppercase font-bold", job.status === 'Active' && 'animate-pulse')}>
                         {job.status}
                       </Badge>
                     </TableCell>
-                    <TableCell>
-                      <div className="space-y-1.5">
-                        <div className="flex justify-between text-[10px] font-bold">
-                          <span className={job.status === 'Failed' ? 'text-destructive' : 'text-slate-500'}>
-                            {job.progress}%
-                          </span>
-                        </div>
-                        <Progress value={job.progress} className={`h-1.5 ${job.status === 'Failed' ? '[&>div]:bg-destructive' : ''}`} />
-                      </div>
+                    <TableCell className="text-xs font-medium text-slate-600">
+                      {job.items}
                     </TableCell>
                     <TableCell className="text-right">
                       <DropdownMenu>
@@ -167,22 +153,14 @@ export default function MigrationsPage() {
                         <DropdownMenuContent align="end" className="w-48">
                           <DropdownMenuItem className="gap-2" asChild>
                             <Link href={`/migrations/${job.jobId}`}>
-                              <FileSearch className="h-4 w-4" /> View Details
+                              <FileSearch className="h-4 w-4" /> View Console
                             </Link>
                           </DropdownMenuItem>
                           <DropdownMenuItem className="gap-2" asChild>
-                            <Link href={`/checkpoints?jobId=${job.jobId}&frequency=${job.frequency}`}>
-                              <MapPin className="h-4 w-4" /> Manage Checkpoints
+                            <Link href={`/checkpoints?jobId=${job.jobId}`}>
+                              <MapPin className="h-4 w-4" /> Checkpoints
                             </Link>
                           </DropdownMenuItem>
-                          <DropdownMenuItem className="gap-2">
-                            <RotateCcw className="h-4 w-4" /> Restart Job
-                          </DropdownMenuItem>
-                          {job.status === 'Active' && (
-                            <DropdownMenuItem className="gap-2 text-destructive">
-                              <Square className="h-4 w-4" /> Stop Job
-                            </DropdownMenuItem>
-                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
