@@ -4,7 +4,6 @@ import * as React from "react"
 import {
   LayoutDashboard,
   TableProperties,
-  ArrowLeftRight,
   ClipboardList,
   Terminal,
   Settings,
@@ -36,7 +35,6 @@ const navigation = {
   main: [
     { name: "Dashboard", href: "/", icon: LayoutDashboard },
     { name: "Migrations", href: "/migrations", icon: TableProperties },
-    { name: "Field Mapping", href: "/mapping", icon: ArrowLeftRight },
     { name: "Checkpoints", href: "/checkpoints", icon: MapPin },
     { name: "Audit & Logs", href: "/logs", icon: ClipboardList },
     { name: "Reports", href: "/reports", icon: BarChart3 },
