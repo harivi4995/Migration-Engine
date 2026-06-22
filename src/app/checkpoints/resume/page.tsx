@@ -93,7 +93,7 @@ function ResumeContent() {
                 </span>
               </div>
               <Progress value={progress} className="h-2" />
-              <p className="text-[10px] font-bold text-slate-400 uppercase">Synchronizing local cache with target environment</p>
+              <p className="text-[10px] font-bold text-slate-400 uppercase">Synchronizing local cache with target platform</p>
             </div>
           )}
 

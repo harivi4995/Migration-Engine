@@ -244,7 +244,7 @@ export default function NewMigrationWizard() {
                 </div>
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase text-slate-500">Target Environment</Label>
+                    <Label className="text-xs font-bold uppercase text-slate-500">Target Platform</Label>
                     <Select value={targetPlatform} onValueChange={(val) => { setTargetPlatform(val); setTargetVerified(false); }}>
                       <SelectTrigger className="bg-slate-50/50">
                         <SelectValue placeholder="Select Target" />
