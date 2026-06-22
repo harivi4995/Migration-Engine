@@ -371,6 +371,10 @@ export default function NewMigrationWizard() {
                         <div className="space-y-2">
                           <Label className="text-xs font-bold uppercase text-slate-500">Checkpoint (records)</Label>
                           <Input value={checkpoint} onChange={(e) => setCheckpoint(e.target.value)} />
+                          <div className="flex items-center gap-1.5 text-[11px] text-primary font-medium bg-primary/5 p-2 rounded border border-primary/10">
+                            <Info className="h-3 w-3" />
+                            <span>Suggested: 1,000 records for optimal state recovery.</span>
+                          </div>
                         </div>
                       </div>
                    </div>
