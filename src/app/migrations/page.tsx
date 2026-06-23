@@ -22,7 +22,8 @@ import {
   Plus,
   MapPin,
   Loader2,
-  Database
+  Database,
+  FlaskConical
 } from "lucide-react"
 import { useMemo, useState } from "react"
 import { cn } from "@/lib/utils"
@@ -34,7 +35,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 import Link from "next/link"
 import { useFirestore, useCollection } from "@/firebase"
-import { collection, query, orderBy } from "firebase/firestore"
+import { collection, query, orderBy, addDoc } from "firebase/firestore"
+import { useToast } from "@/hooks/use-toast"
 
 export function RouteDisplay({ source, target }: { source: string, target: string }) {
   return (
@@ -52,6 +54,8 @@ export function RouteDisplay({ source, target }: { source: string, target: strin
 
 export default function MigrationsPage() {
   const [searchTerm, setSearchTerm] = useState("")
+  const [isSeeding, setIsSeeding] = useState(false)
+  const { toast } = useToast()
   const db = useFirestore()
   
   const migrationsQuery = useMemo(() => {
@@ -69,6 +73,83 @@ export default function MigrationsPage() {
     )
   }, [dbMigrations, searchTerm])
 
+  const seedTestData = async () => {
+    setIsSeeding(true)
+    const testJobs = [
+      {
+        jobId: "MIG-2026-001",
+        name: "Enterprise HubSpot Sync",
+        tenant: "Marketing Ops",
+        businessUnit: "Global Sales",
+        source: "HubSpot",
+        target: "Resulticks Instance",
+        status: "Active",
+        progress: 65,
+        items: "12,430 records",
+        createdAt: new Date(Date.now() - 3600000).toISOString(),
+        autoCheckpointEnabled: true,
+        checkpointIntervalRecords: 1000
+      },
+      {
+        jobId: "MIG-2026-002",
+        name: "Q1 Data Consolidation",
+        tenant: "Data Engineering",
+        businessUnit: "Finance",
+        source: "MySQL",
+        target: "Snowflake",
+        status: "Completed",
+        progress: 100,
+        items: "45,200 records",
+        createdAt: new Date(Date.now() - 86400000).toISOString(),
+      },
+      {
+        jobId: "MIG-2026-003",
+        name: "Legacy CRM Migration",
+        tenant: "Salesforce Migration",
+        businessUnit: "Customer Success",
+        source: "Salesforce",
+        target: "DAM",
+        status: "Failed",
+        progress: 42,
+        items: "8,900 records",
+        createdAt: new Date(Date.now() - 172800000).toISOString(),
+      },
+      {
+        jobId: "MIG-2026-004",
+        name: "Scheduled Lead Import",
+        tenant: "Lead Gen BU",
+        businessUnit: "Demand Gen",
+        source: "HubSpot",
+        target: "Resulticks Instance",
+        status: "Scheduled",
+        progress: 0,
+        items: "5,000 records",
+        createdAt: new Date().toISOString(),
+        scheduledAt: new Date(Date.now() + 86400000).toISOString(),
+        autoCheckpointEnabled: true,
+        checkpointIntervalRecords: 500
+      }
+    ]
+
+    try {
+      for (const job of testJobs) {
+        await addDoc(collection(db, "migrations"), job)
+      }
+      toast({
+        title: "Test Data Seeded",
+        description: "Four migrations with various statuses have been added to the engine.",
+      })
+    } catch (e) {
+      toast({
+        variant: "destructive",
+        title: "Seed Failed",
+        description: "Could not add test data to Firestore.",
+      })
+    } finally {
+      setIsSeeding(false)
+    }
+  }
+
   return (
     <SidebarProvider>
       <AppSidebar />
@@ -76,7 +157,17 @@ export default function MigrationsPage() {
         <header className="flex h-16 shrink-0 items-center gap-2 border-b px-6 bg-white shadow-sm">
           <SidebarTrigger />
           <h1 className="text-xl font-bold font-headline tracking-tight text-slate-800">Migration Dashboard</h1>
-          <div className="ml-auto">
+          <div className="ml-auto flex gap-2">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="font-bold gap-2 text-slate-500" 
+              onClick={seedTestData}
+              disabled={isSeeding}
+            >
+              {isSeeding ? <Loader2 className="h-4 w-4 animate-spin" /> : <FlaskConical className="h-4 w-4" />}
+              Seed Test Data
+            </Button>
             <Button className="bg-primary hover:bg-primary/90 text-white font-semibold gap-2 h-9" asChild>
               <Link href="/new-migration">
                 <div className="bg-white/20 p-0.5 rounded-sm border border-white/10 flex items-center justify-center">
