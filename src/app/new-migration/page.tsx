@@ -24,7 +24,9 @@ import {
   Clock,
   Filter,
   Globe,
-  Info
+  Info,
+  Building2,
+  Network
 } from "lucide-react"
 import Link from "next/link"
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
@@ -44,6 +46,20 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 
+const tenants = [
+  { id: "etl", label: "ETL Automation (ETL)" },
+  { id: "hubspot-test", label: "Hubspot Test (KPG)" },
+  { id: "resul-axis", label: "Resul Axis One (HVF)" },
+  { id: "string", label: "string (STRING)" },
+]
+
+const businessUnits = [
+  "Marketing Operations",
+  "Sales Ops",
+  "Data Engineering",
+  "Global Compliance",
+]
+
 export default function NewMigrationWizard() {
   const { toast } = useToast()
   const router = useRouter()
@@ -53,6 +69,8 @@ export default function NewMigrationWizard() {
   const [sourcePlatform, setSourcePlatform] = useState("")
   const [targetPlatform, setTargetPlatform] = useState("")
   const [targetApiPath, setTargetApiPath] = useState("")
+  const [selectedTenant, setSelectedTenant] = useState("")
+  const [selectedBU, setSelectedBU] = useState("")
   const [batchSize, setBatchSize] = useState("500")
   const [checkpoint, setCheckpoint] = useState("1000")
   const [isDryRunning, setIsDryRunning] = useState(false)
@@ -168,6 +186,8 @@ export default function NewMigrationWizard() {
     const migrationData = {
       jobId,
       name: migrationName,
+      tenant: selectedTenant,
+      businessUnit: selectedBU,
       source: sourcePlatform || "HubSpot",
       target: targetPlatform === "Resulticks" ? "Resulticks Instance" : targetPlatform || "DAM",
       status: scheduleDate ? "Scheduled" : "Active",
@@ -177,7 +197,6 @@ export default function NewMigrationWizard() {
       createdAt: new Date().toISOString(),
     }
 
-    // Fire and forget - Firestore handles background sync
     addDoc(collection(db, "migrations"), migrationData)
       .catch((error) => {
         const permissionError = new FirestorePermissionError({
@@ -193,7 +212,6 @@ export default function NewMigrationWizard() {
       description: `Allocated engine resources for ${jobId}. Redirecting to dashboard...`,
     })
 
-    // Navigate immediately for optimistic feel
     router.push("/migrations")
   }
 
@@ -227,7 +245,7 @@ export default function NewMigrationWizard() {
   ]
 
   const isNextDisabled = () => {
-    if (currentStep === 1) return !migrationName.trim() || !sourcePlatform || !sourceVerified;
+    if (currentStep === 1) return !migrationName.trim() || !sourcePlatform || !selectedTenant || !selectedBU || !sourceVerified;
     if (currentStep === 2) return !targetPlatform || !targetVerified || (targetPlatform === "Resulticks" && !targetApiPath.trim());
     if (currentStep === 4) return !hasRunDryRun;
     return false;
@@ -292,6 +310,40 @@ export default function NewMigrationWizard() {
                       onChange={(e) => setMigrationName(e.target.value)}
                     />
                   </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-xs font-bold uppercase text-slate-500 flex items-center gap-2">
+                        <Building2 className="h-3.5 w-3.5" /> Tenant <span className="text-destructive">*</span>
+                      </Label>
+                      <Select value={selectedTenant} onValueChange={setSelectedTenant}>
+                        <SelectTrigger className="bg-slate-50/50">
+                          <SelectValue placeholder="— Select Tenant —" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {tenants.map(t => (
+                            <SelectItem key={t.id} value={t.id}>{t.label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs font-bold uppercase text-slate-500 flex items-center gap-2">
+                        <Network className="h-3.5 w-3.5" /> Business Unit <span className="text-destructive">*</span>
+                      </Label>
+                      <Select value={selectedBU} onValueChange={setSelectedBU}>
+                        <SelectTrigger className="bg-slate-50/50">
+                          <SelectValue placeholder="— Select BU —" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {businessUnits.map(bu => (
+                            <SelectItem key={bu} value={bu}>{bu}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
                   <div className="space-y-2">
                     <Label className="text-xs font-bold uppercase text-slate-500">Source Platform</Label>
                     <Select value={sourcePlatform} onValueChange={(val) => { setSourcePlatform(val); setSourceVerified(false); }}>
