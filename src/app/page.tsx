@@ -1,3 +1,4 @@
+
 "use client"
 
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
@@ -20,19 +21,45 @@ import {
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { RouteDisplay } from "./migrations/page"
-import { useUser } from "@/firebase"
+import { useUser, useFirestore, useCollection } from "@/firebase"
 import { useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useEffect, useState, useMemo } from "react"
+import { collection, query, orderBy, limit } from "firebase/firestore"
 
 export default function Dashboard() {
   const { user, loading: authLoading } = useUser()
+  const db = useFirestore()
   const [isInitializing, setIsInitializing] = useState(true)
 
+  // Fetch all migrations for stats
+  const migrationsQuery = useMemo(() => query(collection(db, "migrations")), [db])
+  const { data: migrations, loading: migrationsLoading } = useCollection(migrationsQuery)
+
+  // Fetch recent migrations for the monitor
+  const recentQuery = useMemo(() => query(collection(db, "migrations"), orderBy("createdAt", "desc"), limit(3)), [db])
+  const { data: recentMigrations } = useCollection(recentQuery)
+
   useEffect(() => {
-    // Artificial initialization delay for demo
-    const timer = setTimeout(() => setIsInitializing(false), 1000)
-    return () => clearTimeout(timer)
-  }, [])
+    if (!authLoading && !migrationsLoading) {
+      const timer = setTimeout(() => setIsInitializing(false), 500)
+      return () => clearTimeout(timer)
+    }
+  }, [authLoading, migrationsLoading])
+
+  const stats = useMemo(() => {
+    const data = migrations || []
+    const total = data.length
+    const active = data.filter(m => m.status === 'Active').length
+    const completed = data.filter(m => m.status === 'Completed').length
+    const failed = data.filter(m => m.status === 'Failed').length
+
+    return [
+      { label: "Total Migrations", value: total.toLocaleString(), icon: ChartColumn, color: "text-blue-600", bg: "bg-blue-100" },
+      { label: "Active/Running", value: active.toLocaleString(), icon: Activity, color: "text-accent", bg: "bg-teal-100" },
+      { label: "Completed", value: completed.toLocaleString(), icon: CheckCircle2, color: "text-green-600", bg: "bg-green-100" },
+      { label: "Failed", value: failed.toLocaleString(), icon: AlertCircle, color: "text-red-600", bg: "bg-red-100" },
+    ]
+  }, [migrations])
 
   if (isInitializing) {
     return (
@@ -44,19 +71,6 @@ export default function Dashboard() {
       </div>
     )
   }
-
-  const stats = [
-    { label: "Total Migrations", value: "1,284", icon: ChartColumn, color: "text-blue-600", bg: "bg-blue-100" },
-    { label: "Active/Running", value: "12", icon: Activity, color: "text-accent", bg: "bg-teal-100" },
-    { label: "Completed", value: "1,245", icon: CheckCircle2, color: "text-green-600", bg: "bg-green-100" },
-    { label: "Failed", value: "27", icon: AlertCircle, color: "text-red-600", bg: "bg-red-100" },
-  ]
-
-  const recentEvents = [
-    { title: "MIG-2026-001: Core Inventory Sync", source: "HubSpot", target: "Resulticks Instance", status: "In Progress", progress: 68, time: "Started 14m ago" },
-    { title: "MIG-2026-002: Customer Data Migration", source: "HubSpot", target: "DAM", status: "Completed", progress: 100, time: "Finished 2h ago" },
-    { title: "MIG-2026-003: Legacy CRM Export", source: "HubSpot", target: "Resulticks Instance", status: "Failed", progress: 42, time: "Crashed 5h ago" },
-  ]
 
   return (
     <SidebarProvider>
@@ -91,7 +105,7 @@ export default function Dashboard() {
                   <div className="text-3xl font-bold tracking-tight">{stat.value}</div>
                   <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
                     <TrendingUp className="h-3 w-3 text-green-500" />
-                    <span className="text-green-500 font-medium">+12%</span> from last week
+                    <span className="text-green-500 font-medium">+100%</span> since initialization
                   </p>
                 </CardContent>
               </Card>
@@ -113,38 +127,45 @@ export default function Dashboard() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-6">
-                  {recentEvents.map((job) => (
-                    <div key={job.title} className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div className="space-y-1">
-                          <span className="font-bold text-sm block">{job.title}</span>
-                          <RouteDisplay source={job.source} target={job.target} />
+                  {recentMigrations && recentMigrations.length > 0 ? (
+                    recentMigrations.map((job) => (
+                      <div key={job.jobId} className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="space-y-1">
+                            <span className="font-bold text-sm block">{job.jobId}: {job.name}</span>
+                            <RouteDisplay source={job.source} target={job.target} />
+                          </div>
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                            job.status === "Completed" ? "bg-green-100 text-green-700" :
+                            job.status === "Failed" ? "bg-red-100 text-red-700" :
+                            "bg-blue-100 text-blue-700"
+                          }`}>
+                            {job.status}
+                          </span>
                         </div>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
-                          job.status === "Completed" ? "bg-green-100 text-green-700" :
-                          job.status === "Failed" ? "bg-red-100 text-red-700" :
-                          "bg-blue-100 text-blue-700"
-                        }`}>
-                          {job.status}
-                        </span>
+                        <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                          <div 
+                            className={`h-full transition-all duration-1000 ease-in-out ${
+                              job.status === "Failed" ? "bg-red-500" : 
+                              job.status === "Completed" ? "bg-green-500" : "bg-primary animate-pulse"
+                            }`}
+                            style={{ width: `${job.progress || (job.status === 'Completed' ? 100 : 0)}%` }}
+                          />
+                        </div>
+                        <div className="flex justify-between text-[11px] text-muted-foreground font-medium">
+                          <span className="flex items-center gap-1">
+                            <Clock className="h-3 w-3" /> {new Date(job.createdAt).toLocaleDateString()}
+                          </span>
+                          <span>{job.progress || (job.status === 'Completed' ? 100 : 0)}% Synchronized</span>
+                        </div>
                       </div>
-                      <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
-                        <div 
-                          className={`h-full transition-all duration-1000 ease-in-out ${
-                            job.status === "Failed" ? "bg-red-500" : 
-                            job.status === "Completed" ? "bg-green-500" : "bg-primary animate-pulse"
-                          }`}
-                          style={{ width: `${job.progress}%` }}
-                        />
-                      </div>
-                      <div className="flex justify-between text-[11px] text-muted-foreground font-medium">
-                        <span className="flex items-center gap-1">
-                          <Clock className="h-3 w-3" /> {job.time}
-                        </span>
-                        <span>{job.progress}% Synchronized</span>
-                      </div>
+                    ))
+                  ) : (
+                    <div className="h-40 flex flex-col items-center justify-center text-slate-400 gap-2 border-2 border-dashed rounded-xl">
+                      <Globe className="h-8 w-8 opacity-20" />
+                      <p className="text-xs font-bold uppercase tracking-widest">No Active Pipelines Found</p>
                     </div>
-                  ))}
+                  )}
                 </div>
               </CardContent>
             </Card>

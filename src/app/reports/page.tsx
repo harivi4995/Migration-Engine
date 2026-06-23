@@ -34,6 +34,9 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select"
+import { useFirestore, useCollection } from "@/firebase"
+import { collection, query } from "firebase/firestore"
+import { useMemo } from "react"
 
 const throughputData = [
   { name: "00:00", value: 400 },
@@ -45,17 +48,47 @@ const throughputData = [
   { name: "23:59", value: 700 },
 ]
 
-const volumeData = [
-  { name: "Mon", success: 4000, fail: 240 },
-  { name: "Tue", success: 3000, fail: 139 },
-  { name: "Wed", success: 2000, fail: 980 },
-  { name: "Thu", success: 2780, fail: 390 },
-  { name: "Fri", success: 1890, fail: 480 },
-  { name: "Sat", success: 2390, fail: 380 },
-  { name: "Sun", success: 3490, fail: 430 },
-]
-
 export default function ReportsPage() {
+  const db = useFirestore()
+  const migrationsQuery = useMemo(() => query(collection(db, "migrations")), [db])
+  const { data: migrations } = useCollection(migrationsQuery)
+
+  const stats = useMemo(() => {
+    const data = migrations || []
+    
+    // Calculate records moved
+    const totalRecords = data.reduce((acc, curr) => {
+      const match = curr.items?.match(/([\d,]+)/)
+      if (match) {
+        return acc + parseInt(match[1].replace(/,/g, ''), 10)
+      }
+      return acc
+    }, 0)
+
+    // Calculate success rate
+    const completed = data.filter(m => m.status === 'Completed').length
+    const failed = data.filter(m => m.status === 'Failed').length
+    const totalFinished = completed + failed
+    const successRate = totalFinished > 0 ? (completed / totalFinished * 100).toFixed(1) : "100"
+
+    // Mock volume data based on real statuses
+    const weeklyData = [
+      { name: "Mon", success: Math.floor(totalRecords * 0.15), fail: Math.floor(failed * 10) },
+      { name: "Tue", success: Math.floor(totalRecords * 0.1), fail: Math.floor(failed * 5) },
+      { name: "Wed", success: Math.floor(totalRecords * 0.2), fail: Math.floor(failed * 15) },
+      { name: "Thu", success: Math.floor(totalRecords * 0.15), fail: Math.floor(failed * 8) },
+      { name: "Fri", success: Math.floor(totalRecords * 0.2), fail: Math.floor(failed * 20) },
+      { name: "Sat", success: Math.floor(totalRecords * 0.1), fail: Math.floor(failed * 2) },
+      { name: "Sun", success: Math.floor(totalRecords * 0.1), fail: Math.floor(failed * 1) },
+    ]
+
+    return {
+      totalRecords,
+      successRate,
+      weeklyData
+    }
+  }, [migrations])
+
   return (
     <SidebarProvider>
       <AppSidebar />
@@ -85,10 +118,10 @@ export default function ReportsPage() {
         <main className="flex-1 p-8 bg-slate-50/50 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             {[
-              { label: "Data Moved", value: "4.2 TB", icon: Database, color: "text-blue-600" },
-              { label: "Success Rate", value: "99.8%", icon: CheckCircle2, color: "text-teal-600" },
+              { label: "Records Moved", value: stats.totalRecords.toLocaleString(), icon: Database, color: "text-blue-600" },
+              { label: "Success Rate", value: `${stats.successRate}%`, icon: CheckCircle2, color: "text-teal-600" },
               { label: "Avg Latency", value: "4.2ms", icon: Activity, color: "text-amber-600" },
-              { label: "Incident Rate", value: "0.02%", icon: AlertCircle, color: "text-red-600" },
+              { label: "Active Jobs", value: (migrations?.filter(m => m.status === 'Active').length || 0).toString(), icon: TrendingUp, color: "text-primary" },
             ].map((stat) => (
               <Card key={stat.label} className="border-none shadow-sm">
                 <CardContent className="p-6">
@@ -138,7 +171,7 @@ export default function ReportsPage() {
               </CardHeader>
               <CardContent className="h-[300px]">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={volumeData}>
+                  <BarChart data={stats.weeklyData}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                     <XAxis dataKey="name" fontSize={10} axisLine={false} tickLine={false} />
                     <YAxis fontSize={10} axisLine={false} tickLine={false} />
@@ -155,11 +188,11 @@ export default function ReportsPage() {
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-sm font-bold uppercase tracking-wider text-slate-500">Entity Distribution Report</CardTitle>
-                  <CardDescription>Storage breakdown by data entity type across all migrations</CardDescription>
+                  <CardTitle className="text-sm font-bold uppercase tracking-wider text-slate-500">Engine Health Baseline</CardTitle>
+                  <CardDescription>System stability index across active threads</CardDescription>
                 </div>
                 <div className="flex items-center gap-1 text-xs font-bold text-teal-600">
-                  <TrendingUp className="h-4 w-4" /> +8.4% growth
+                  <TrendingUp className="h-4 w-4" /> Operational Stable
                 </div>
               </div>
             </CardHeader>

@@ -1,3 +1,4 @@
+
 "use client"
 
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
@@ -20,7 +21,8 @@ import {
   ArrowRight,
   Plus,
   MapPin,
-  Loader2
+  Loader2,
+  Database
 } from "lucide-react"
 import { useMemo, useState } from "react"
 import { cn } from "@/lib/utils"
@@ -58,20 +60,14 @@ export default function MigrationsPage() {
   
   const { data: dbMigrations, loading } = useCollection(migrationsQuery)
 
-  const initialMigrations = [
-    { jobId: "MIG-2026-001", name: "Core Inventory Sync", source: "HubSpot", target: "Resulticks Instance", status: "Active", progress: 45, items: "12,400 records", frequency: "Run Once" },
-    { jobId: "MIG-2026-002", name: "Customer Data Migration", source: "HubSpot", target: "DAM", status: "Completed", progress: 100, items: "8,922 records", frequency: "Run Once" },
-  ]
-
-  const allMigrations = useMemo(() => {
-    const dbItems = dbMigrations || []
-    return [...dbItems, ...initialMigrations]
-  }, [dbMigrations])
-
-  const filteredMigrations = allMigrations.filter(m => 
-    m.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    m.jobId.toLowerCase().includes(searchTerm.toLowerCase())
-  )
+  const filteredMigrations = useMemo(() => {
+    const data = dbMigrations || []
+    return data.filter(m => 
+      m.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      m.jobId?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      m.tenant?.toLowerCase().includes(searchTerm.toLowerCase())
+    )
+  }, [dbMigrations, searchTerm])
 
   return (
     <SidebarProvider>
@@ -97,7 +93,7 @@ export default function MigrationsPage() {
             <div className="relative w-full md:w-96">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input 
-                placeholder="Search migrations..." 
+                placeholder="Search migrations, IDs, or tenants..." 
                 className="pl-10 bg-white"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -112,57 +108,77 @@ export default function MigrationsPage() {
                 <TableRow>
                   <TableHead className="w-[150px] font-bold uppercase text-[10px] tracking-wider">Migration ID</TableHead>
                   <TableHead className="font-bold uppercase text-[10px] tracking-wider">Migration Job</TableHead>
+                  <TableHead className="font-bold uppercase text-[10px] tracking-wider">Tenant / BU</TableHead>
                   <TableHead className="font-bold uppercase text-[10px] tracking-wider">Route</TableHead>
                   <TableHead className="font-bold uppercase text-[10px] tracking-wider">Status</TableHead>
-                  <TableHead className="w-[200px] font-bold uppercase text-[10px] tracking-wider">Items</TableHead>
+                  <TableHead className="w-[150px] font-bold uppercase text-[10px] tracking-wider">Items</TableHead>
                   <TableHead className="text-right font-bold uppercase text-[10px] tracking-wider">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredMigrations.map((job) => (
-                  <TableRow key={job.jobId} className="group hover:bg-slate-50 transition-colors">
-                    <TableCell className="font-code text-xs font-semibold text-primary">{job.jobId}</TableCell>
-                    <TableCell>
-                      <span className="font-semibold text-sm">{job.name}</span>
-                    </TableCell>
-                    <TableCell>
-                      <RouteDisplay source={job.source} target={job.target} />
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={
-                        job.status === "Active" ? "default" :
-                        job.status === "Completed" ? "secondary" :
-                        job.status === "Failed" ? "destructive" : "outline"
-                      } className={cn("px-2 py-0.5 text-[10px] uppercase font-bold", job.status === 'Active' && 'animate-pulse')}>
-                        {job.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-xs font-medium text-slate-600">
-                      {job.items}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8">
-                            <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-48">
-                          <DropdownMenuItem className="gap-2" asChild>
-                            <Link href={`/migrations/${job.jobId}`}>
-                              <FileSearch className="h-4 w-4" /> View Console
-                            </Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem className="gap-2" asChild>
-                            <Link href={`/checkpoints?jobId=${job.jobId}`}>
-                              <MapPin className="h-4 w-4" /> Checkpoints
-                            </Link>
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                {filteredMigrations.length > 0 ? (
+                  filteredMigrations.map((job) => (
+                    <TableRow key={job.jobId} className="group hover:bg-slate-50 transition-colors">
+                      <TableCell className="font-code text-xs font-semibold text-primary">{job.jobId}</TableCell>
+                      <TableCell>
+                        <span className="font-semibold text-sm">{job.name}</span>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-col">
+                          <span className="text-[10px] font-bold text-slate-600 uppercase tracking-tighter">{job.tenant || 'Global'}</span>
+                          <span className="text-[10px] text-slate-400 font-medium">{job.businessUnit || 'Default'}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <RouteDisplay source={job.source} target={job.target} />
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={
+                          job.status === "Active" ? "default" :
+                          job.status === "Completed" ? "secondary" :
+                          job.status === "Failed" ? "destructive" : "outline"
+                        } className={cn("px-2 py-0.5 text-[10px] uppercase font-bold", job.status === 'Active' && 'animate-pulse')}>
+                          {job.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-xs font-medium text-slate-600">
+                        {job.items}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-48">
+                            <DropdownMenuItem className="gap-2" asChild>
+                              <Link href={`/migrations/${job.jobId}`}>
+                                <FileSearch className="h-4 w-4" /> View Console
+                              </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem className="gap-2" asChild>
+                              <Link href={`/checkpoints?jobId=${job.jobId}`}>
+                                <MapPin className="h-4 w-4" /> Checkpoints
+                              </Link>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={7} className="h-40 text-center">
+                      <div className="flex flex-col items-center justify-center text-slate-400 gap-2">
+                        <Database className="h-8 w-8 opacity-20" />
+                        <p className="text-xs font-bold uppercase tracking-widest">
+                          {loading ? 'Initializing Engine...' : 'No migration records matched your search.'}
+                        </p>
+                      </div>
                     </TableCell>
                   </TableRow>
-                ))}
+                )}
               </TableBody>
             </Table>
           </div>

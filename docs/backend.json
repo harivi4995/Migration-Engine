@@ -21,6 +21,8 @@
       "properties": {
         "jobId": { "type": "string" },
         "name": { "type": "string" },
+        "tenant": { "type": "string" },
+        "businessUnit": { "type": "string" },
         "source": { "type": "string" },
         "target": { "type": "string" },
         "status": { "type": "string", "enum": ["Active", "Completed", "Failed", "Scheduled"] },
