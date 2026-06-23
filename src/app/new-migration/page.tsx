@@ -39,12 +39,6 @@ import { useFirestore } from "@/firebase"
 import { collection, addDoc } from "firebase/firestore"
 import { errorEmitter } from "@/firebase/error-emitter"
 import { FirestorePermissionError } from "@/firebase/errors"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 
 const tenants = [
   { id: "etl", label: "ETL Automation (ETL)" },
