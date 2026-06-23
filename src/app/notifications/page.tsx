@@ -41,6 +41,7 @@ import {
 } from "@/components/ui/select"
 import { useState } from "react"
 import { useToast } from "@/hooks/use-toast"
+import { cn } from "@/lib/utils"
 
 const eventTypes = [
   { id: "MIGRATION_FAILED", label: "Migration Job Failed", icon: AlertCircle, color: "text-red-500" },
