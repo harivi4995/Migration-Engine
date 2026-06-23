@@ -88,7 +88,8 @@ export default function MigrationsPage() {
         items: "12,430 records",
         createdAt: new Date(Date.now() - 3600000).toISOString(),
         autoCheckpointEnabled: true,
-        checkpointIntervalRecords: 1000
+        checkpointIntervalRecords: 1000,
+        checkpointIntervalMinutes: 15
       },
       {
         jobId: "MIG-2026-002",
@@ -101,6 +102,9 @@ export default function MigrationsPage() {
         progress: 100,
         items: "45,200 records",
         createdAt: new Date(Date.now() - 86400000).toISOString(),
+        autoCheckpointEnabled: false,
+        checkpointIntervalRecords: 1000,
+        checkpointIntervalMinutes: 15
       },
       {
         jobId: "MIG-2026-003",
@@ -113,6 +117,9 @@ export default function MigrationsPage() {
         progress: 42,
         items: "8,900 records",
         createdAt: new Date(Date.now() - 172800000).toISOString(),
+        autoCheckpointEnabled: false,
+        checkpointIntervalRecords: 1000,
+        checkpointIntervalMinutes: 15
       },
       {
         jobId: "MIG-2026-004",
@@ -127,7 +134,8 @@ export default function MigrationsPage() {
         createdAt: new Date().toISOString(),
         scheduledAt: new Date(Date.now() + 86400000).toISOString(),
         autoCheckpointEnabled: true,
-        checkpointIntervalRecords: 500
+        checkpointIntervalRecords: 500,
+        checkpointIntervalMinutes: 10
       }
     ]
 

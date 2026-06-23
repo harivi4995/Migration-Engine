@@ -13,7 +13,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
 import { Suspense, useState, useEffect, useMemo } from "react"
 import { useFirestore, useCollection } from "@/firebase"
-import { collection, query, where, getDocs, updateDoc, doc } from "firebase/firestore"
+import { collection, query, where, updateDoc, doc } from "firebase/firestore"
 import { Badge } from "@/components/ui/badge"
 
 function RulesContent() {
@@ -46,31 +46,35 @@ function RulesContent() {
   }, [job])
 
   const handleSave = async () => {
-    if (!job) return
+    if (!job || !job.id) {
+      toast({
+        variant: "destructive",
+        title: "Update Error",
+        description: "Migration record context not found.",
+      })
+      return
+    }
+    
     setIsSaving(true)
 
     try {
-      const q = query(collection(db, "migrations"), where("jobId", "==", jobId))
-      const snapshot = await getDocs(q)
-      if (!snapshot.empty) {
-        const docRef = doc(db, "migrations", snapshot.docs[0].id)
-        await updateDoc(docRef, {
-          autoCheckpointEnabled: isEnabled,
-          checkpointIntervalRecords: parseInt(records) || 1000,
-          checkpointIntervalMinutes: parseInt(minutes) || 15
-        })
-        
-        toast({
-          title: "Configuration Saved",
-          description: `Checkpoint rules for ${jobId} have been updated and synchronized.`,
-        })
-        router.back()
-      }
-    } catch (e) {
+      const docRef = doc(db, "migrations", job.id)
+      await updateDoc(docRef, {
+        autoCheckpointEnabled: isEnabled,
+        checkpointIntervalRecords: parseInt(records) || 1000,
+        checkpointIntervalMinutes: parseInt(minutes) || 15
+      })
+      
+      toast({
+        title: "Configuration Saved",
+        description: `Checkpoint rules for ${jobId} have been updated and synchronized.`,
+      })
+      router.back()
+    } catch (e: any) {
       toast({
         variant: "destructive",
         title: "Save Failed",
-        description: "Could not persist checkpoint rules to the engine.",
+        description: e.message || "Could not persist checkpoint rules to the engine.",
       })
     } finally {
       setIsSaving(false)
