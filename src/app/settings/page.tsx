@@ -19,21 +19,16 @@ import {
   Activity,
   Lock,
   Zap,
-  ArrowRight,
   Plus,
   Mail,
-  MessageSquare,
-  Webhook,
   Trash2,
   CheckCircle2,
   AlertCircle,
-  ShieldAlert,
-  Settings2
+  ShieldAlert
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { useState } from "react"
 import { Badge } from "@/components/ui/badge"
-import Link from "next/link"
 import { 
   Dialog, 
   DialogContent, 
@@ -61,8 +56,6 @@ const eventTypes = [
 
 const channelTypes = [
   { id: "EMAIL", label: "Corporate Email", icon: Mail },
-  { id: "SLACK", label: "Slack Channel", icon: MessageSquare },
-  { id: "WEBHOOK", label: "External Webhook", icon: Webhook },
 ]
 
 export default function SettingsPage() {
@@ -81,10 +74,10 @@ export default function SettingsPage() {
     },
     { 
       id: "FLW-002", 
-      name: "Throughput Monitor", 
-      event: "THROUGHPUT_DROP", 
-      channel: "SLACK", 
-      recipient: "#engine-alerts", 
+      name: "Completion Report", 
+      event: "MIGRATION_COMPLETED", 
+      channel: "EMAIL", 
+      recipient: "admin@company.com", 
       active: true 
     },
   ])
@@ -102,7 +95,7 @@ export default function SettingsPage() {
       toast({
         variant: "destructive",
         title: "Configuration Error",
-        description: "Please provide a flow name and a valid recipient."
+        description: "Please provide a flow name and a valid recipient email."
       })
       return
     }
@@ -294,7 +287,7 @@ export default function SettingsPage() {
               <div className="flex items-center justify-between">
                 <div className="space-y-1">
                   <h3 className="text-lg font-bold text-slate-900">Alert Flows & Automations</h3>
-                  <p className="text-sm text-slate-500">Configure multi-channel alert rules for engine events and operational status.</p>
+                  <p className="text-sm text-slate-500">Configure corporate email alert rules for engine events and operational status.</p>
                 </div>
                 <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
                   <DialogTrigger asChild>
@@ -340,9 +333,9 @@ export default function SettingsPage() {
                         </div>
                         <div className="space-y-2">
                           <Label className="text-xs font-bold uppercase text-slate-400">Notification Channel</Label>
-                          <Select value={newFlow.channel} onValueChange={(val) => setNewFlow({ ...newFlow, channel: val })}>
+                          <Select value={newFlow.channel} disabled>
                             <SelectTrigger>
-                              <SelectValue />
+                              <SelectValue placeholder="Corporate Email" />
                             </SelectTrigger>
                             <SelectContent>
                               {channelTypes.map(ch => (
@@ -359,10 +352,10 @@ export default function SettingsPage() {
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-xs font-bold uppercase text-slate-400">Recipient / Endpoint Address</Label>
+                        <Label className="text-xs font-bold uppercase text-slate-400">Recipient Email Address</Label>
                         <div className="relative">
                           <Input 
-                            placeholder={newFlow.channel === 'EMAIL' ? 'ops@company.com' : newFlow.channel === 'SLACK' ? '#alerts-channel' : 'https://api.webhook.com/v1'} 
+                            placeholder="ops@company.com" 
                             className="font-code text-xs"
                             value={newFlow.recipient}
                             onChange={(e) => setNewFlow({ ...newFlow, recipient: e.target.value })}
