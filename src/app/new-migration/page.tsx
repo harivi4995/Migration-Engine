@@ -31,7 +31,7 @@ import { AppSidebar } from "@/components/layout/app-sidebar"
 import { useState, useMemo } from "react"
 import { cn } from "@/lib/utils"
 import { useToast } from "@/hooks/use-toast"
-import { useRouter } from "next/navigation"
+import { useRouter } from "navigation"
 import { useFirestore } from "@/firebase"
 import { collection, addDoc } from "firebase/firestore"
 import { errorEmitter } from "@/firebase/error-emitter"
@@ -56,7 +56,6 @@ export default function NewMigrationWizard() {
   const [sourceVerified, setSourceVerified] = useState(false)
   const [targetVerified, setTargetVerified] = useState(false)
   
-  // Step 5 State
   const [startDate, setStartDate] = useState("")
   const [endDate, setEndDate] = useState("")
   const [isApplyingFilters, setIsApplyingFilters] = useState(false)
@@ -172,7 +171,15 @@ export default function NewMigrationWizard() {
     }
 
     addDoc(collection(db, "migrations"), migrationData)
+      .then(() => {
+        toast({
+          title: "Migration Created",
+          description: `Allocated engine resources for ${jobId}.`,
+        })
+        router.push("/migrations")
+      })
       .catch((error) => {
+        setIsStarting(false)
         const permissionError = new FirestorePermissionError({
           path: "migrations",
           operation: "create",
@@ -180,12 +187,6 @@ export default function NewMigrationWizard() {
         })
         errorEmitter.emit('permission-error', permissionError)
       })
-
-    toast({
-      title: "Migration Created",
-      description: `Allocated engine resources for ${jobId}.`,
-    })
-    router.push("/migrations")
   }
 
   const steps = [
@@ -300,6 +301,9 @@ export default function NewMigrationWizard() {
                       <div className="space-y-2">
                         <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">HubSpot Private App Token *</Label>
                         <Input type="password" placeholder="••••••••••••••••" className="border-orange-200 focus-visible:ring-orange-200 bg-slate-50/50" />
+                        <p className="text-[10px] text-slate-500 font-medium pt-1">
+                          HubSpot &rarr; Settings &rarr; Integrations &rarr; Private Apps &rarr; Create Private App
+                        </p>
                       </div>
                       <Button 
                         className={cn("w-full font-bold gap-2", sourceVerified ? "bg-teal-600 hover:bg-teal-700" : "bg-primary")}
