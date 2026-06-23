@@ -16,11 +16,11 @@ import { Search, Filter, Download, Info } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 const logs = [
-  { timestamp: "2023-10-24 14:02:11", event: "Job Started", status: "Info", details: "Migration MIG-2026-001 successfully initialized.", user: "System" },
+  { timestamp: "2023-10-24 14:02:11", event: "Job Started", status: "Info", details: "Migration MIG-2026-001 successfully initialized (Source: HubSpot).", user: "System" },
   { timestamp: "2023-10-24 14:05:45", event: "Connection Error", status: "Error", details: "HubSpot API connection timeout for MIG-2026-003. Retrying attempt 1/3.", user: "System" },
-  { timestamp: "2023-10-24 14:10:02", event: "Config Updated", status: "Audit", details: "Field mapping for MIG-2026-002 'CustomerData' modified.", user: "alex_admin" },
+  { timestamp: "2023-10-24 14:08:22", event: "Sync Error", status: "Error", details: "Failed to parse JSON payload for record ID: HubSpot_v2_9921. Schema mismatch.", user: "System" },
   { timestamp: "2023-10-24 14:12:30", event: "Job Paused", status: "Warning", details: "User requested pause on MIG-2026-004.", user: "m_chen" },
-  { timestamp: "2023-10-24 14:15:00", event: "Job Resume", status: "Info", details: "Resuming data pipeline for MIG-2026-004.", user: "m_chen" },
+  { timestamp: "2023-10-24 14:15:00", event: "Job Resume", status: "Info", details: "Resuming data pipeline for MIG-2026-004 to Resulticks Instance.", user: "m_chen" },
 ]
 
 export default function LogsPage() {
@@ -30,7 +30,7 @@ export default function LogsPage() {
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-2 border-b px-6 bg-white shadow-sm">
           <SidebarTrigger />
-          <h1 className="text-xl font-bold font-headline tracking-tight">Audit Trail & Logs</h1>
+          <h1 className="text-xl font-bold font-headline tracking-tight text-slate-800">Audit Trail & Logs</h1>
         </header>
         
         <main className="flex-1 p-8 space-y-6">
