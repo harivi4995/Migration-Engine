@@ -203,8 +203,8 @@ export default function NewMigrationWizard() {
     const migrationData = {
       jobId,
       name: migrationName,
-      tenant: selectedTenant,
-      businessUnit: selectedBU,
+      tenant: selectedTenant || "Global",
+      businessUnit: selectedBU || "Default",
       source: sourcePlatform || "HubSpot",
       target: targetPlatform === "Resulticks" ? "Resulticks Instance" : targetPlatform || "DAM",
       status: scheduleDate ? "Scheduled" : "Active",
@@ -268,8 +268,14 @@ export default function NewMigrationWizard() {
   ]
 
   const isNextDisabled = () => {
-    if (currentStep === 1) return !migrationName.trim() || !sourcePlatform || !selectedTenant || !selectedBU || !sourceVerified;
-    if (currentStep === 2) return !targetPlatform || !targetVerified || (targetPlatform === "Resulticks" && !targetApiPath.trim());
+    if (currentStep === 1) return !migrationName.trim() || !sourcePlatform || !sourceVerified;
+    if (currentStep === 2) {
+      const basicValidation = !targetPlatform || !targetVerified;
+      if (targetPlatform === "Resulticks") {
+        return basicValidation || !targetApiPath.trim() || !selectedTenant || !selectedBU;
+      }
+      return basicValidation;
+    }
     if (currentStep === 4) return !hasRunDryRun || dryRunStats.warnings > 0;
     return false;
   }
@@ -332,39 +338,6 @@ export default function NewMigrationWizard() {
                       value={migrationName}
                       onChange={(e) => setMigrationName(e.target.value)}
                     />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase text-slate-500 flex items-center gap-2">
-                        <Building2 className="h-3.5 w-3.5" /> Tenant <span className="text-destructive">*</span>
-                      </Label>
-                      <Select value={selectedTenant} onValueChange={setSelectedTenant}>
-                        <SelectTrigger className="bg-slate-50/50">
-                          <SelectValue placeholder="— Select Tenant —" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {tenants.map(t => (
-                            <SelectItem key={t.id} value={t.id}>{t.label}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase text-slate-500 flex items-center gap-2">
-                        <Network className="h-3.5 w-3.5" /> Business Unit <span className="text-destructive">*</span>
-                      </Label>
-                      <Select value={selectedBU} onValueChange={setSelectedBU}>
-                        <SelectTrigger className="bg-slate-50/50">
-                          <SelectValue placeholder="— Select BU —" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {businessUnits.map(bu => (
-                            <SelectItem key={bu} value={bu}>{bu}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
                   </div>
 
                   <div className="space-y-2">
@@ -447,6 +420,39 @@ export default function NewMigrationWizard() {
 
                   {targetPlatform === "Resulticks" && (
                     <div className="pt-4 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label className="text-xs font-bold uppercase text-slate-500 flex items-center gap-2">
+                            <Building2 className="h-3.5 w-3.5" /> Tenant <span className="text-destructive">*</span>
+                          </Label>
+                          <Select value={selectedTenant} onValueChange={setSelectedTenant}>
+                            <SelectTrigger className="bg-slate-50/50">
+                              <SelectValue placeholder="— Select Tenant —" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {tenants.map(t => (
+                                <SelectItem key={t.id} value={t.id}>{t.label}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-xs font-bold uppercase text-slate-500 flex items-center gap-2">
+                            <Network className="h-3.5 w-3.5" /> Business Unit <span className="text-destructive">*</span>
+                          </Label>
+                          <Select value={selectedBU} onValueChange={setSelectedBU}>
+                            <SelectTrigger className="bg-slate-50/50">
+                              <SelectValue placeholder="— Select BU —" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {businessUnits.map(bu => (
+                                <SelectItem key={bu} value={bu}>{bu}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+
                       <div className="space-y-2">
                         <Label className="text-[10px] font-bold uppercase text-slate-500">Target API Path <span className="text-destructive">*</span></Label>
                         <div className="relative">
@@ -472,7 +478,7 @@ export default function NewMigrationWizard() {
                       <Button 
                         className={cn("w-full font-bold gap-2", targetVerified ? "bg-teal-600 hover:bg-teal-700" : "bg-primary")}
                         onClick={handleTestTarget}
-                        disabled={isTestingTarget || !targetApiPath.trim()}
+                        disabled={isTestingTarget || !targetApiPath.trim() || !selectedTenant || !selectedBU}
                       >
                         {isTestingTarget ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                         Validate Resulticks Auth
