@@ -37,7 +37,6 @@ const navigation = {
     { name: "Dashboard", href: "/", icon: LayoutDashboard },
     { name: "Migrations", href: "/migrations", icon: TableProperties },
     { name: "Checkpoints", href: "/checkpoints", icon: MapPin },
-    { name: "Alerts & Flows", href: "/notifications", icon: Bell },
     { name: "Audit & Logs", href: "/logs", icon: ClipboardList },
     { name: "Reports", href: "/reports", icon: BarChart3 },
     { name: "CLI Console", href: "/cli", icon: Terminal },

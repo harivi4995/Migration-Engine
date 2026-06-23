@@ -23,7 +23,9 @@ import {
   Info,
   Building2,
   Network,
-  Filter
+  Filter,
+  AlertTriangle,
+  Zap
 } from "lucide-react"
 import Link from "next/link"
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
@@ -65,6 +67,7 @@ export default function NewMigrationWizard() {
   const [batchSize, setBatchSize] = useState("500")
   const [checkpoint, setCheckpoint] = useState("1000")
   const [isDryRunning, setIsDryRunning] = useState(false)
+  const [isFixingIssues, setIsFixingIssues] = useState(false)
   const [hasRunDryRun, setHasRunDryRun] = useState(false)
   const [isStarting, setIsStarting] = useState(false)
   const [isTestingConnection, setIsTestingConnection] = useState(false)
@@ -86,9 +89,9 @@ export default function NewMigrationWizard() {
   })
 
   const [dryRunStats, setDryRunStats] = useState({
-    scanned: 30000,
-    ready: 29550,
-    warnings: 450
+    scanned: 0,
+    ready: 0,
+    warnings: 0
   })
 
   const [filteredStats, setFilteredStats] = useState({
@@ -140,7 +143,25 @@ export default function NewMigrationWizard() {
     setIsDryRunning(false)
     toast({
       title: "Dry Run Completed",
-      description: "Entity validation and source scanning completed successfully.",
+      description: "Entity validation and source scanning completed with some warnings.",
+    })
+  }
+
+  const handleFixIssues = async () => {
+    setIsFixingIssues(true)
+    // Simulate AI resolving discrepancies
+    await new Promise(resolve => setTimeout(resolve, 2000))
+    
+    setDryRunStats(prev => ({
+      ...prev,
+      ready: prev.scanned,
+      warnings: 0
+    }))
+    
+    setIsFixingIssues(false)
+    toast({
+      title: "Issues Resolved",
+      description: "Corrective actions applied. Schema and data inconsistencies normalized.",
     })
   }
 
@@ -231,14 +252,14 @@ export default function NewMigrationWizard() {
         .filter(([_, v]) => v)
         .map(([k]) => k.charAt(0).toUpperCase() + k.slice(1))
         .join(", ")})`, 
-      status: hasRunDryRun ? "PASS" : "READY" 
+      status: hasRunDryRun ? (dryRunStats.warnings === 0 ? "PASS" : "WARN") : "READY" 
     },
   ]
 
   const isNextDisabled = () => {
     if (currentStep === 1) return !migrationName.trim() || !sourcePlatform || !selectedTenant || !selectedBU || !sourceVerified;
     if (currentStep === 2) return !targetPlatform || !targetVerified || (targetPlatform === "Resulticks" && !targetApiPath.trim());
-    if (currentStep === 4) return !hasRunDryRun;
+    if (currentStep === 4) return !hasRunDryRun || dryRunStats.warnings > 0;
     return false;
   }
 
@@ -510,7 +531,8 @@ export default function NewMigrationWizard() {
                         <Badge className={cn(
                           "px-4 py-1 text-[10px] font-black tracking-wider uppercase rounded-full border-none min-w-[80px] flex justify-center",
                           c.status === 'PASS' ? 'bg-teal-500 text-white' : 
-                          c.status === 'READY' ? 'bg-blue-500 text-white' : 'bg-amber-500 text-white'
+                          c.status === 'READY' ? 'bg-blue-500 text-white' : 
+                          c.status === 'WARN' ? 'bg-amber-500 text-white' : 'bg-slate-300 text-white'
                         )}>
                           {c.status}
                         </Badge>
@@ -520,22 +542,44 @@ export default function NewMigrationWizard() {
                   </div>
                   <div className="space-y-4">
                     <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-6">DRY RUN SUMMARY</p>
-                    <div className="p-8 bg-white rounded-2xl border border-slate-100 shadow-xl">
-                      <div className="grid grid-cols-1 gap-6 mb-8">
+                    <div className="p-8 bg-white rounded-2xl border border-slate-100 shadow-xl space-y-6">
+                      <div className="grid grid-cols-1 gap-4">
                         <div className="flex justify-between border-b pb-3">
                            <span className="text-[10px] font-bold uppercase text-slate-400">Total Scanned</span>
                            <span className="text-2xl font-black text-slate-900">{hasRunDryRun ? dryRunStats.scanned.toLocaleString() : "--"}</span>
                         </div>
                         <div className="flex justify-between border-b pb-3">
-                           <span className="text-[10px] font-bold uppercase text-teal-600">Verified Ready</span>
-                           <span className="text-2xl font-black text-teal-600">{hasRunDryRun ? dryRunStats.ready.toLocaleString() : "--"}</span>
+                           <span className={cn("text-[10px] font-bold uppercase", dryRunStats.warnings > 0 ? "text-amber-600" : "text-teal-600")}>Verified Ready</span>
+                           <span className={cn("text-2xl font-black", dryRunStats.warnings > 0 ? "text-amber-600" : "text-teal-600")}>
+                            {hasRunDryRun ? dryRunStats.ready.toLocaleString() : "--"}
+                           </span>
                         </div>
+                        {hasRunDryRun && dryRunStats.warnings > 0 && (
+                          <div className="p-4 bg-amber-50 border border-amber-100 rounded-xl space-y-3 animate-in fade-in zoom-in-95">
+                            <div className="flex items-center gap-2 text-amber-700">
+                              <AlertTriangle className="h-4 w-4" />
+                              <span className="text-xs font-bold uppercase tracking-wider">{dryRunStats.warnings} Discrepancies Detected</span>
+                            </div>
+                            <p className="text-[11px] text-amber-600 leading-relaxed font-medium">
+                              Engine detected schema mismatches and invalid characters in source records. Corrective action required to proceed.
+                            </p>
+                            <Button 
+                              size="sm" 
+                              className="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold gap-2 text-[10px] uppercase h-8"
+                              onClick={handleFixIssues}
+                              disabled={isFixingIssues}
+                            >
+                              {isFixingIssues ? <Loader2 className="h-3 w-3 animate-spin" /> : <Zap className="h-3 w-3" />}
+                              Address Data Issues
+                            </Button>
+                          </div>
+                        )}
                       </div>
                       <Button 
                         variant={hasRunDryRun ? "outline" : "default"} 
                         className="w-full gap-3 font-bold py-6 rounded-xl"
                         onClick={handleExecuteDryRun} 
-                        disabled={isDryRunning}
+                        disabled={isDryRunning || isFixingIssues}
                       >
                         {isDryRunning ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                         {hasRunDryRun ? "Re-run validation" : "Run Dry Run Validation"}
