@@ -1,4 +1,3 @@
-
 "use client"
 
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
@@ -19,11 +18,13 @@ import {
   ShieldCheck, 
   Activity,
   Lock,
-  Zap
+  Zap,
+  ArrowRight
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { useState } from "react"
 import { Badge } from "@/components/ui/badge"
+import Link from "next/link"
 
 export default function SettingsPage() {
   const { toast } = useToast()
@@ -193,6 +194,29 @@ export default function SettingsPage() {
                       Increasing concurrent threads beyond 64 may cause resource contention on <strong>mfe-node-01</strong>. Monitor CPU saturation closely after applying changes.
                     </p>
                   </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="notifications" className="space-y-6 animate-in fade-in slide-in-from-left-2">
+              <Card className="border-slate-200 shadow-sm">
+                <CardHeader>
+                  <CardTitle className="text-sm font-bold uppercase tracking-wider text-slate-500">Notification Hub</CardTitle>
+                  <CardDescription>Alert flow management has moved to a dedicated operations dashboard.</CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col items-center justify-center py-10 space-y-4">
+                  <div className="p-4 bg-slate-50 rounded-full">
+                    <Bell className="h-8 w-8 text-primary" />
+                  </div>
+                  <div className="text-center space-y-1">
+                    <p className="text-sm font-bold text-slate-900">Advanced Alert Flow Manager</p>
+                    <p className="text-xs text-slate-500 max-w-[280px]">Configure multi-channel alert rules for migration failures, security events, and performance drops.</p>
+                  </div>
+                  <Button asChild variant="outline" className="gap-2 font-bold px-8">
+                    <Link href="/notifications">
+                      Open Flow Manager <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </Button>
                 </CardContent>
               </Card>
             </TabsContent>
