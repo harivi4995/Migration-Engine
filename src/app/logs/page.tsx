@@ -1,4 +1,3 @@
-
 "use client"
 
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
@@ -22,7 +21,7 @@ const logs = [
   { timestamp: "2023-10-24 14:08:22", event: "Sync Error", status: "Error", details: "Failed to parse HubSpot JSON payload for record ID: HubSpot_v2_9921. Schema mismatch.", user: "System" },
   { timestamp: "2023-10-24 14:12:30", event: "Job Paused", status: "Warning", details: "User requested pause on MIG-2026-004.", user: "m_chen" },
   { timestamp: "2023-10-24 14:15:00", event: "Job Resume", status: "Info", details: "Resuming data pipeline for MIG-2026-004 to Resulticks Instance.", user: "m_chen" },
-  { timestamp: "2023-10-24 14:20:00", event: "System Audit", status: "Audit", details: "Global FIPS Compliance mode toggled by m_chen on mfe-node-01.", user: "m_chen" },
+  { timestamp: "2023-10-24 14:20:00", event: "System Audit", status: "Audit", details: "Global security mode verified on mfe-node-01.", user: "m_chen" },
 ]
 
 export default function LogsPage() {

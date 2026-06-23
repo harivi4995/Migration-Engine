@@ -2,10 +2,9 @@
 
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/layout/app-sidebar"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { 
-  Bell, 
   Plus, 
   Zap, 
   Mail, 
@@ -15,7 +14,6 @@ import {
   Trash2, 
   CheckCircle2, 
   AlertCircle,
-  MoreVertical,
   Activity,
   ShieldAlert
 } from "lucide-react"
@@ -204,7 +202,7 @@ export default function NotificationsPage() {
                         onChange={(e) => setNewFlow({ ...newFlow, recipient: e.target.value })}
                       />
                     </div>
-                    <p className="text-[10px] text-slate-400 font-medium">Verified by FIPS 140-2 encryption protocols.</p>
+                    <p className="text-[10px] text-slate-400 font-medium">Verified by high-security encryption protocols.</p>
                   </div>
                 </div>
                 <DialogFooter>

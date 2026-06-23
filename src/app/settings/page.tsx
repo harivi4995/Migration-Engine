@@ -29,7 +29,6 @@ import Link from "next/link"
 export default function SettingsPage() {
   const { toast } = useToast()
   const [isSaving, setIsSaving] = useState(false)
-  const [fipsEnabled, setFipsEnabled] = useState(false)
 
   const handleSave = async () => {
     setIsSaving(true)
@@ -130,11 +129,11 @@ export default function SettingsPage() {
                         <Lock className="h-4 w-4 text-blue-600" />
                       </div>
                       <div className="space-y-0.5">
-                        <Label className="text-sm font-bold">FIPS 140-2 Compliance</Label>
-                        <p className="text-xs text-slate-500">Enforce federal-grade cryptographic modules for all in-transit data.</p>
+                        <Label className="text-sm font-bold">In-Transit Encryption</Label>
+                        <p className="text-xs text-slate-500">Enforce industrial-grade cryptographic modules for all data in motion.</p>
                       </div>
                     </div>
-                    <Switch checked={fipsEnabled} onCheckedChange={setFipsEnabled} />
+                    <Switch defaultChecked />
                   </div>
                   
                   <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-100 opacity-80">

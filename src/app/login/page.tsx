@@ -170,7 +170,7 @@ export default function LoginPage() {
           <div className="flex flex-col items-center">
             <p className="text-[10px] font-bold uppercase tracking-widest">Security State</p>
             <p className="text-[9px] font-medium text-green-500 flex items-center gap-1">
-              <KeyRound className="h-2 w-2" /> FIPS 140-2
+              <KeyRound className="h-2 w-2" /> Secure Runtime
             </p>
           </div>
         </div>
