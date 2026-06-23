@@ -328,17 +328,6 @@ export default function NotificationsPage() {
               })}
             </div>
           </div>
-
-          <div className="flex flex-col items-center justify-center py-12 px-4 border-2 border-dashed border-slate-200 rounded-3xl bg-slate-50/50 space-y-4">
-             <div className="h-12 w-12 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-400">
-               <Bell className="h-6 w-6" />
-             </div>
-             <div className="text-center space-y-1">
-               <h4 className="font-bold text-slate-900">Configure Global Webhooks</h4>
-               <p className="text-xs text-slate-500 max-w-[320px]">Integration with third-party observability platforms like Datadog, New Relic, or custom internal APIs.</p>
-             </div>
-             <Button variant="outline" className="font-bold text-xs uppercase tracking-widest px-8">Advanced Integration Settings</Button>
-          </div>
         </main>
       </SidebarInset>
     </SidebarProvider>
