@@ -131,8 +131,8 @@ export default function ExecutionPage() {
                 <Button variant="secondary" className="gap-2 font-bold px-6" onClick={() => router.push(`/checkpoints?jobId=${migrationId}`)}>
                   <MapPin className="h-4 w-4" /> Checkpoints
                 </Button>
-                <Button variant="secondary" className="gap-2 font-bold px-6" onClick={() => router.push('/logs')}>
-                  <Eye className="h-4 w-4" /> Runtime Logs
+                <Button variant="secondary" className="gap-2 font-bold px-6" onClick={() => router.push(`/migrations/${migrationId}/audit`)}>
+                  <Eye className="h-4 w-4" /> Record Audit
                 </Button>
               </div>
             </div>
@@ -275,7 +275,7 @@ export default function ExecutionPage() {
                     ))}
                   </div>
                   <div className="p-4 text-center border-t">
-                    <Button variant="ghost" style={{ fontSize: '10px' }} className="font-bold text-primary gap-1 uppercase tracking-widest" onClick={() => router.push('/logs')}>
+                    <Button variant="ghost" style={{ fontSize: '10px' }} className="font-bold text-primary gap-1 uppercase tracking-widest" onClick={() => router.push(`/migrations/${migrationId}/audit`)}>
                       Full Record Audit <ArrowRight className="h-3 w-3" />
                     </Button>
                   </div>
