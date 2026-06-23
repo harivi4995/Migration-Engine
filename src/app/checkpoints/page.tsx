@@ -1,4 +1,3 @@
-
 "use client"
 
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
@@ -52,6 +51,12 @@ function CheckpointContent() {
     return query(collection(db, "migrations"), orderBy("createdAt", "desc"))
   }, [db])
   const { data: dbMigrations, loading: migrationsLoading } = useCollection(migrationsQuery)
+
+  // Find current job name if parameter exists
+  const activeJob = useMemo(() => {
+    if (!migrationIdParam || !dbMigrations) return null;
+    return dbMigrations.find(m => m.jobId === migrationIdParam) || { name: "Active Migration", jobId: migrationIdParam };
+  }, [migrationIdParam, dbMigrations]);
 
   // Local state for checkpoints (mocking for the demo since backend.json doesn't define a checkpoint collection yet)
   const [historyItems, setHistoryItems] = useState([
@@ -234,7 +239,7 @@ function CheckpointContent() {
           <LayoutGrid className="h-5 w-5 text-slate-400" />
           <div className="flex flex-col">
             <h1 className="text-sm font-bold font-headline tracking-tight text-slate-800 uppercase">Engine Console</h1>
-            <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Snapshots: {migrationIdParam}</span>
+            <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Snapshots: {activeJob?.name}</span>
           </div>
         </div>
       </header>
@@ -248,7 +253,7 @@ function CheckpointContent() {
                 {migrationIdParam}
               </Badge>
             </div>
-            <p className="text-xs text-slate-500 font-medium">Managing state snapshots for the active data pipeline.</p>
+            <p className="text-xs text-slate-500 font-medium">Managing state snapshots for the {activeJob?.name} pipeline.</p>
           </div>
           <div className="flex gap-3">
             <Button variant="outline" className="gap-2 font-bold px-4" onClick={() => router.push(`/checkpoints/rules?jobId=${migrationIdParam}`)}>
