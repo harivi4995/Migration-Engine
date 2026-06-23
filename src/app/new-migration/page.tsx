@@ -194,6 +194,12 @@ export default function NewMigrationWizard() {
     setIsStarting(true)
     
     const jobId = `MIG-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`
+    
+    let scheduledAt = null;
+    if (scheduleDate && scheduleTime) {
+      scheduledAt = new Date(`${scheduleDate}T${scheduleTime}`).toISOString();
+    }
+
     const migrationData = {
       jobId,
       name: migrationName,
@@ -206,6 +212,7 @@ export default function NewMigrationWizard() {
       items: `${displayVolume.toLocaleString()} records`,
       frequency: "Run Once",
       createdAt: new Date().toISOString(),
+      scheduledAt: scheduledAt
     }
 
     addDoc(collection(db, "migrations"), migrationData)

@@ -21,7 +21,8 @@ import {
   Clock,
   Loader2,
   FileCheck,
-  RotateCcw
+  RotateCcw,
+  CalendarDays
 } from "lucide-react"
 import { useParams, useRouter } from "next/navigation"
 import { useState, useEffect, useMemo } from "react"
@@ -29,6 +30,16 @@ import { useToast } from "@/hooks/use-toast"
 import { RouteDisplay } from "../page"
 import { useFirestore, useCollection } from "@/firebase"
 import { collection, query, where, updateDoc, doc, getDocs } from "firebase/firestore"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 
 export default function ExecutionPage() {
   const params = useParams()
@@ -48,6 +59,7 @@ export default function ExecutionPage() {
   const [isPaused, setIsPaused] = useState(false)
   const [internalProgress, setInternalProgress] = useState(0)
   const [processedCount, setProcessedCount] = useState(0)
+  const [showScheduleWarning, setShowScheduleWarning] = useState(false)
 
   // Initialize progress based on status
   useEffect(() => {
@@ -94,7 +106,22 @@ export default function ExecutionPage() {
     }
   }
 
-  const handleStart = () => updateJobStatus('Active')
+  const handleStartAttempt = () => {
+    if (!job) return
+
+    const now = new Date();
+    if (job.scheduledAt && new Date(job.scheduledAt) > now) {
+      setShowScheduleWarning(true)
+    } else {
+      updateJobStatus('Active')
+    }
+  }
+
+  const confirmEarlyStart = () => {
+    setShowScheduleWarning(false)
+    updateJobStatus('Active')
+  }
+
   const handleAbort = () => {
     toast({
       variant: "destructive",
@@ -200,7 +227,7 @@ export default function ExecutionPage() {
               <div className="flex gap-2">
                 {job.status === 'Scheduled' && (
                   <>
-                    <Button className="bg-teal-600 hover:bg-teal-700 text-white gap-2 font-bold px-8 shadow-md" onClick={handleStart}>
+                    <Button className="bg-teal-600 hover:bg-teal-700 text-white gap-2 font-bold px-8 shadow-md" onClick={handleStartAttempt}>
                       <Play className="h-4 w-4 fill-current" /> Initialize Engine
                     </Button>
                     <Button variant="outline" className="text-destructive border-destructive/20 hover:bg-destructive/5 font-bold px-6" onClick={handleAbort}>
@@ -259,7 +286,9 @@ export default function ExecutionPage() {
                   </div>
                   <div className="flex flex-col gap-1 border-l pl-8">
                     <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Scheduled At</span>
-                    <span className="text-base font-bold text-slate-900">{new Date(job.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                    <span className="text-base font-bold text-slate-900">
+                      {job.scheduledAt ? new Date(job.scheduledAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : new Date(job.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
                   </div>
                   <div className="flex flex-col gap-1 border-l pl-8">
                     <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Duration</span>
@@ -410,6 +439,35 @@ export default function ExecutionPage() {
             </div>
           </div>
         </main>
+
+        <AlertDialog open={showScheduleWarning} onOpenChange={setShowScheduleWarning}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle className="flex items-center gap-2">
+                <CalendarDays className="h-5 w-5 text-amber-500" />
+                Early Execution Warning
+              </AlertDialogTitle>
+              <AlertDialogDescription className="space-y-4">
+                <p>
+                  This migration is currently scheduled to start on:
+                  <strong className="block text-slate-900 mt-1">
+                    {job.scheduledAt && new Date(job.scheduledAt).toLocaleString([], { dateStyle: 'full', timeStyle: 'short' })}
+                  </strong>
+                </p>
+                <p className="bg-amber-50 p-3 rounded-lg border border-amber-100 text-amber-800 text-xs font-medium">
+                  Initializing the engine before the scheduled window may impact bandwidth allocations and synchronization priority.
+                </p>
+                <p>Are you sure you want to bypass the schedule and start the engine now?</p>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel className="font-bold">Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={confirmEarlyStart} className="bg-primary hover:bg-primary/90 font-bold">
+                Initialize Early
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </SidebarInset>
     </SidebarProvider>
   )
