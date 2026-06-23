@@ -9,18 +9,15 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { 
   Pause, 
   Play,
-  XSquare, 
   Eye, 
   User, 
   LayoutGrid,
   Activity,
   CheckCircle2,
   AlertCircle,
-  Clock,
   Database,
   ArrowRight,
-  MapPin,
-  ArrowLeftRight
+  MapPin
 } from "lucide-react"
 import { useParams, useRouter } from "next/navigation"
 import { useState, useEffect } from "react"
@@ -118,7 +115,7 @@ export default function ExecutionPage() {
             <div className="flex items-center justify-between">
               <div className="space-y-1">
                 <h2 className="text-2xl font-bold tracking-tight text-slate-900">Live Migration Execution</h2>
-                <RouteDisplay source="AWS RDS" target="Snowflake" />
+                <RouteDisplay source="HubSpot" target="Resulticks Instance" />
               </div>
               <div className="flex gap-2">
                 <Button 

@@ -7,7 +7,6 @@ import {
   Activity, 
   CheckCircle2, 
   AlertCircle, 
-  BarChart3, 
   TrendingUp, 
   Clock, 
   ArrowRight, 
@@ -54,9 +53,9 @@ export default function Dashboard() {
   ]
 
   const recentEvents = [
-    { title: "MIG-2026-001: Core Inventory Sync", source: "AWS RDS", target: "Snowflake", status: "In Progress", progress: 68, time: "Started 14m ago" },
-    { title: "MIG-2026-002: User Profile Sync", source: "Firebase", target: "PostgreSQL", status: "Completed", progress: 100, time: "Finished 2h ago" },
-    { title: "MIG-2026-003: Legacy Sales Export", source: "CSV/S3", target: "BigQuery", status: "Failed", progress: 42, time: "Crashed 5h ago" },
+    { title: "MIG-2026-001: Core Inventory Sync", source: "HubSpot", target: "Resulticks Instance", status: "In Progress", progress: 68, time: "Started 14m ago" },
+    { title: "MIG-2026-002: Customer Data Migration", source: "HubSpot", target: "DAM", status: "Completed", progress: 100, time: "Finished 2h ago" },
+    { title: "MIG-2026-003: Legacy CRM Export", source: "HubSpot", target: "Resulticks Instance", status: "Failed", progress: 42, time: "Crashed 5h ago" },
   ]
 
   return (

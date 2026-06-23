@@ -1,4 +1,3 @@
-
 "use client"
 
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
@@ -12,14 +11,11 @@ import {
   TableRow 
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { 
   Search, 
   MoreHorizontal, 
-  Square, 
-  RotateCcw,
   FileSearch,
   ArrowRight,
   Plus,
@@ -63,8 +59,8 @@ export default function MigrationsPage() {
   const { data: dbMigrations, loading } = useCollection(migrationsQuery)
 
   const initialMigrations = [
-    { jobId: "MIG-2026-001", name: "Core Inventory Sync", source: "AWS RDS", target: "Snowflake", status: "Active", progress: 45, items: "12,400 records", frequency: "1,000" },
-    { jobId: "MIG-2026-002", name: "Customer Auth Migration", source: "Firebase", target: "PostgreSQL", status: "Completed", progress: 100, items: "8,922 records", frequency: "2,000" },
+    { jobId: "MIG-2026-001", name: "Core Inventory Sync", source: "HubSpot", target: "Resulticks Instance", status: "Active", progress: 45, items: "12,400 records", frequency: "Run Once" },
+    { jobId: "MIG-2026-002", name: "Customer Data Migration", source: "HubSpot", target: "DAM", status: "Completed", progress: 100, items: "8,922 records", frequency: "Run Once" },
   ]
 
   const allMigrations = useMemo(() => {
