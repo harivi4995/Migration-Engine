@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Button } from "@/components/ui/button"
@@ -20,13 +19,11 @@ import {
   Plus,
   Loader2,
   Sparkles,
-  Calendar as CalendarIcon,
-  Clock,
-  Filter,
   Globe,
   Info,
   Building2,
-  Network
+  Network,
+  Filter
 } from "lucide-react"
 import Link from "next/link"
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
@@ -199,7 +196,7 @@ export default function NewMigrationWizard() {
           requestResourceData: migrationData
         })
         errorEmitter.emit('permission-error', permissionError)
-      })
+      });
 
     toast({
       title: "Migration Initialized",
@@ -210,7 +207,7 @@ export default function NewMigrationWizard() {
   }
 
   const steps = [
-    { num: 1, label: "Source Config" },
+    { num: 1, label: "Account selection & Source Config" },
     { num: 2, label: "Target Config" },
     { num: 3, label: "Entity Selection" },
     { num: 4, label: "Validate & Dry Run" },
@@ -290,7 +287,7 @@ export default function NewMigrationWizard() {
             {currentStep === 1 && (
               <div className="space-y-6 max-w-2xl mx-auto animate-in fade-in slide-in-from-right-4 duration-500">
                 <div className="pb-2 border-b-2 border-slate-100">
-                  <h2 className="text-lg font-bold text-slate-800">Step 1 - Source Configuration</h2>
+                  <h2 className="text-lg font-bold text-slate-800">Step 1 - Account selection & Source Config</h2>
                 </div>
                 <div className="space-y-4">
                   <div className="space-y-2">
