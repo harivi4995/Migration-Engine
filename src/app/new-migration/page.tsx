@@ -17,16 +17,13 @@ import {
   ArrowLeft, 
   CheckSquare, 
   CheckCircle2, 
-  RotateCcw,
   Plus,
   Loader2,
-  ArrowRight,
-  ShieldCheck,
   Sparkles,
-  Info,
   Calendar as CalendarIcon,
   Clock,
-  Filter
+  Filter,
+  Globe
 } from "lucide-react"
 import Link from "next/link"
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
@@ -48,6 +45,7 @@ export default function NewMigrationWizard() {
   const [migrationName, setMigrationName] = useState("")
   const [sourcePlatform, setSourcePlatform] = useState("")
   const [targetPlatform, setTargetPlatform] = useState("")
+  const [targetApiPath, setTargetApiPath] = useState("")
   const [batchSize, setBatchSize] = useState("500")
   const [checkpoint, setCheckpoint] = useState("1000")
   const [isDryRunning, setIsDryRunning] = useState(false)
@@ -84,8 +82,9 @@ export default function NewMigrationWizard() {
 
   const displayVolume = useMemo(() => {
     if (filtersApplied) return filteredStats.total;
-    return dryRunStats.scanned;
-  }, [filtersApplied, filteredStats.total, dryRunStats.scanned]);
+    if (hasRunDryRun) return dryRunStats.scanned;
+    return 0;
+  }, [filtersApplied, filteredStats.total, dryRunStats.scanned, hasRunDryRun]);
 
   const handleTestConnection = async () => {
     setIsTestingConnection(true)
@@ -107,7 +106,7 @@ export default function NewMigrationWizard() {
     setTargetVerified(true)
     toast({
       title: "Target Verified",
-      description: `${targetPlatform} credentials validated.`,
+      description: `${targetPlatform} configuration validated.`,
     })
   }
 
@@ -163,25 +162,15 @@ export default function NewMigrationWizard() {
     const migrationData = {
       jobId,
       name: migrationName,
-      source: "HubSpot",
-      target: "DAM",
+      source: sourcePlatform || "HubSpot",
+      target: targetPlatform === "Resulticks" ? "Resulticks Instance" : targetPlatform || "DAM",
       status: scheduleDate ? "Scheduled" : "Active",
       progress: 0,
       items: `${displayVolume.toLocaleString()} records`,
-      frequency: checkpoint,
+      frequency: "Run Once",
       createdAt: new Date().toISOString(),
-      filters: {
-        startDate,
-        endDate
-      },
-      schedule: {
-        date: scheduleDate,
-        time: scheduleTime,
-        frequency: "once"
-      }
     }
 
-    // Fire-and-forget for immediate UI response
     addDoc(collection(db, "migrations"), migrationData)
       .catch((error) => {
         const permissionError = new FirestorePermissionError({
@@ -214,8 +203,8 @@ export default function NewMigrationWizard() {
   ]
 
   const preFlightChecks = [
-    { label: `Source: HubSpot Connection`, status: sourceVerified ? "PASS" : "FAIL" },
-    { label: `Target: DAM Authentication`, status: targetVerified ? "PASS" : "FAIL" },
+    { label: `Source: ${sourcePlatform || 'HubSpot'} Connection`, status: sourceVerified ? "PASS" : "FAIL" },
+    { label: `Target: ${targetPlatform || 'Platform'} Auth`, status: targetVerified ? "PASS" : "FAIL" },
     { label: `Resource: Batch Size (${batchSize}) Validation`, status: "PASS" },
     { label: `API Limits: Rate Throttling Verified`, status: "PASS" },
     { label: `Persistence: Checkpoint Interval (${checkpoint} records)`, status: "PASS" },
@@ -230,7 +219,7 @@ export default function NewMigrationWizard() {
 
   const isNextDisabled = () => {
     if (currentStep === 1) return !migrationName.trim() || !sourcePlatform || !sourceVerified;
-    if (currentStep === 2) return !targetPlatform || !targetVerified;
+    if (currentStep === 2) return !targetPlatform || !targetVerified || (targetPlatform === "Resulticks" && !targetApiPath.trim());
     if (currentStep === 4) return !hasRunDryRun;
     return false;
   }
@@ -292,7 +281,6 @@ export default function NewMigrationWizard() {
                       className="bg-slate-50/50" 
                       value={migrationName}
                       onChange={(e) => setMigrationName(e.target.value)}
-                      required
                     />
                   </div>
                   <div className="space-y-2">
@@ -335,12 +323,13 @@ export default function NewMigrationWizard() {
                 <div className="space-y-4">
                   <div className="space-y-2">
                     <Label className="text-xs font-bold uppercase text-slate-500">Target Platform</Label>
-                    <Select value={targetPlatform} onValueChange={(val) => { setTargetPlatform(val); setTargetVerified(false); }}>
+                    <Select value={targetPlatform} onValueChange={(val) => { setTargetPlatform(val); setTargetVerified(false); setTargetApiPath(""); }}>
                       <SelectTrigger className="bg-slate-50/50">
                         <SelectValue placeholder="Select Target" />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="DAM">DAM</SelectItem>
+                        <SelectItem value="Resulticks">Resulticks Instance</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -367,6 +356,41 @@ export default function NewMigrationWizard() {
                       </Button>
                     </div>
                   )}
+
+                  {targetPlatform === "Resulticks" && (
+                    <div className="pt-4 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-bold uppercase text-slate-500">Target API Path <span className="text-destructive">*</span></Label>
+                        <div className="relative">
+                          <Globe className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                          <Input 
+                            placeholder="https://api.resulticks.com/v2/migrate" 
+                            className="bg-slate-50/50 pl-10" 
+                            value={targetApiPath}
+                            onChange={(e) => setTargetApiPath(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-bold uppercase text-slate-500">Instance ID</Label>
+                          <Input placeholder="RES-772" className="bg-slate-50/50" />
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-bold uppercase text-slate-500">Secure Key</Label>
+                          <Input type="password" placeholder="••••" className="bg-slate-50/50" />
+                        </div>
+                      </div>
+                      <Button 
+                        className={cn("w-full font-bold gap-2", targetVerified ? "bg-teal-600 hover:bg-teal-700" : "bg-primary")}
+                        onClick={handleTestTarget}
+                        disabled={isTestingTarget || !targetApiPath.trim()}
+                      >
+                        {isTestingTarget ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+                        Validate Resulticks Auth
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -384,7 +408,11 @@ export default function NewMigrationWizard() {
                           <Checkbox 
                             id={e.id} 
                             checked={selectedEntities[e.id as keyof typeof selectedEntities]}
-                            onCheckedChange={(checked) => setSelectedEntities(prev => ({ ...prev, [e.id]: !!checked }))}
+                            onCheckedChange={(checked) => {
+                              setSelectedEntities(prev => ({ ...prev, [e.id]: !!checked }));
+                              setHasRunDryRun(false);
+                              setFiltersApplied(false);
+                            }}
                           />
                           <Label htmlFor={e.id} className="text-sm font-medium">{e.label}</Label>
                         </div>
