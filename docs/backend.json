@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "UserProfile": {
@@ -29,7 +30,10 @@
         "items": { "type": "string" },
         "frequency": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" },
-        "scheduledAt": { "type": "string", "format": "date-time" }
+        "scheduledAt": { "type": "string", "format": "date-time" },
+        "autoCheckpointEnabled": { "type": "boolean" },
+        "checkpointIntervalRecords": { "type": "number" },
+        "checkpointIntervalMinutes": { "type": "number" }
       },
       "required": ["jobId", "name", "source", "target", "status"]
     }

@@ -1,3 +1,4 @@
+
 "use client"
 
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
@@ -30,7 +31,7 @@ import { useSearchParams, useRouter } from "next/navigation"
 import { Suspense, useState, useMemo, useEffect } from "react"
 import { useToast } from "@/hooks/use-toast"
 import { useFirestore, useCollection } from "@/firebase"
-import { collection, query, orderBy } from "firebase/firestore"
+import { collection, query, orderBy, where } from "firebase/firestore"
 import { Input } from "@/components/ui/input"
 import { RouteDisplay } from "../migrations/page"
 
@@ -41,7 +42,6 @@ function CheckpointContent() {
   const db = useFirestore()
   
   const migrationIdParam = searchParams.get('jobId')
-  const frequency = searchParams.get('frequency') || '1,000'
   
   const [isCreating, setIsCreating] = useState(false)
   const [searchTerm, setSearchTerm] = useState("")
@@ -55,10 +55,10 @@ function CheckpointContent() {
   // Find current job name if parameter exists
   const activeJob = useMemo(() => {
     if (!migrationIdParam || !dbMigrations) return null;
-    return dbMigrations.find(m => m.jobId === migrationIdParam) || { name: "Active Migration", jobId: migrationIdParam };
+    return dbMigrations.find(m => m.jobId === migrationIdParam) || null;
   }, [migrationIdParam, dbMigrations]);
 
-  // Local state for checkpoints (mocking for the demo since backend.json doesn't define a checkpoint collection yet)
+  // Local state for checkpoints
   const [historyItems, setHistoryItems] = useState([
     { id: "CP-001", timestamp: "10:15 AM", records: "3,000", phase: "Extraction", status: "Archive" },
     { id: "CP-002", timestamp: "10:25 AM", records: "6,000", phase: "Validation", status: "Archive" },
@@ -74,12 +74,12 @@ function CheckpointContent() {
     
     const nextId = `CP-00${historyItems.length + 1}`
     const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    const records = (parseInt(latestCheckpoint.records.replace(/,/g, '')) + 1000).toLocaleString()
+    const recordsVal = (parseInt(latestCheckpoint.records.replace(/,/g, '')) + 1000).toLocaleString()
     
     const newCheckpoint = {
       id: nextId,
       timestamp: now,
-      records: records,
+      records: recordsVal,
       phase: "Transformation",
       status: "Active"
     }
@@ -149,7 +149,7 @@ function CheckpointContent() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input 
                 placeholder="Search migrations..." 
-                className="pl-10 bg-white" 
+                className="pl-10 bg-white h-11" 
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -163,7 +163,7 @@ function CheckpointContent() {
                   <TableHead className="font-bold uppercase text-[10px] tracking-wider">Migration Job</TableHead>
                   <TableHead className="font-bold uppercase text-[10px] tracking-wider">Route</TableHead>
                   <TableHead className="font-bold uppercase text-[10px] tracking-wider">Status</TableHead>
-                  <TableHead className="font-bold uppercase text-[10px] tracking-wider">Latest Snap</TableHead>
+                  <TableHead className="font-bold uppercase text-[10px] tracking-wider">Auto-Interval</TableHead>
                   <TableHead className="text-right font-bold uppercase text-[10px] tracking-wider">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -180,7 +180,7 @@ function CheckpointContent() {
                 ) : filteredMigrations.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={5} className="h-32 text-center text-slate-500 font-medium">
-                      No active migrations found.
+                      No migration records found.
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -202,8 +202,10 @@ function CheckpointContent() {
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-col">
-                          <span className="text-xs font-bold text-slate-600">CP-004</span>
-                          <span className="text-[10px] text-slate-400">12:00 PM</span>
+                          <span className="text-xs font-bold text-slate-600">
+                            {m.autoCheckpointEnabled ? `${(m.checkpointIntervalRecords || 1000).toLocaleString()} rec` : 'Disabled'}
+                          </span>
+                          {m.autoCheckpointEnabled && <span className="text-[10px] text-slate-400">{m.checkpointIntervalMinutes || 15} min</span>}
                         </div>
                       </TableCell>
                       <TableCell className="text-right">
@@ -239,7 +241,7 @@ function CheckpointContent() {
           <LayoutGrid className="h-5 w-5 text-slate-400" />
           <div className="flex flex-col">
             <h1 className="text-sm font-bold font-headline tracking-tight text-slate-800 uppercase">Engine Console</h1>
-            <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Snapshots: {activeJob?.name}</span>
+            <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Snapshots: {activeJob?.name || migrationIdParam}</span>
           </div>
         </div>
       </header>
@@ -253,7 +255,7 @@ function CheckpointContent() {
                 {migrationIdParam}
               </Badge>
             </div>
-            <p className="text-xs text-slate-500 font-medium">Managing state snapshots for the {activeJob?.name} pipeline.</p>
+            <p className="text-xs text-slate-500 font-medium">Managing state snapshots for the {activeJob?.name || 'pipeline'}.</p>
           </div>
           <div className="flex gap-3">
             <Button variant="outline" className="gap-2 font-bold px-4" onClick={() => router.push(`/checkpoints/rules?jobId=${migrationIdParam}`)}>
@@ -291,8 +293,12 @@ function CheckpointContent() {
           </div>
           <div className="text-center space-y-1 p-4 bg-slate-50 rounded-xl border border-slate-100 ring-4 ring-primary/5">
             <div className="text-[10px] font-bold uppercase tracking-widest text-primary">Auto-checkpoint Every</div>
-            <div className="text-xl font-bold text-slate-900 tabular-nums">{frequency}</div>
-            <div className="text-[10px] font-bold text-slate-400">records</div>
+            <div className="text-xl font-bold text-slate-900 tabular-nums">
+              {activeJob?.autoCheckpointEnabled 
+                ? (activeJob.checkpointIntervalRecords || 1000).toLocaleString() 
+                : "DISABLED"}
+            </div>
+            <div className="text-[10px] font-bold text-slate-400">{activeJob?.autoCheckpointEnabled ? 'records' : 'auto-save off'}</div>
           </div>
         </div>
 
