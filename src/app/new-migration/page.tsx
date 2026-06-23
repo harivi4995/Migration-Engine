@@ -23,7 +23,8 @@ import {
   Calendar as CalendarIcon,
   Clock,
   Filter,
-  Globe
+  Globe,
+  Info
 } from "lucide-react"
 import Link from "next/link"
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
@@ -36,6 +37,12 @@ import { useFirestore } from "@/firebase"
 import { collection, addDoc } from "firebase/firestore"
 import { errorEmitter } from "@/firebase/error-emitter"
 import { FirestorePermissionError } from "@/firebase/errors"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 export default function NewMigrationWizard() {
   const { toast } = useToast()
@@ -170,16 +177,9 @@ export default function NewMigrationWizard() {
       createdAt: new Date().toISOString(),
     }
 
+    // Fire and forget - Firestore handles background sync
     addDoc(collection(db, "migrations"), migrationData)
-      .then(() => {
-        toast({
-          title: "Migration Created",
-          description: `Allocated engine resources for ${jobId}.`,
-        })
-        router.push("/migrations")
-      })
       .catch((error) => {
-        setIsStarting(false)
         const permissionError = new FirestorePermissionError({
           path: "migrations",
           operation: "create",
@@ -187,6 +187,14 @@ export default function NewMigrationWizard() {
         })
         errorEmitter.emit('permission-error', permissionError)
       })
+
+    toast({
+      title: "Migration Initialized",
+      description: `Allocated engine resources for ${jobId}. Redirecting to dashboard...`,
+    })
+
+    // Navigate immediately for optimistic feel
+    router.push("/migrations")
   }
 
   const steps = [
@@ -301,9 +309,10 @@ export default function NewMigrationWizard() {
                       <div className="space-y-2">
                         <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">HubSpot Private App Token *</Label>
                         <Input type="password" placeholder="••••••••••••••••" className="border-orange-200 focus-visible:ring-orange-200 bg-slate-50/50" />
-                        <p className="text-[10px] text-slate-500 font-medium pt-1">
-                          HubSpot &rarr; Settings &rarr; Integrations &rarr; Private Apps &rarr; Create Private App
-                        </p>
+                        <div className="flex items-center gap-1.5 text-[10px] text-slate-500 font-medium pt-1">
+                          <Info className="h-3 w-3" />
+                          <span>HubSpot &rarr; Settings &rarr; Integrations &rarr; Private Apps &rarr; Create Private App</span>
+                        </div>
                       </div>
                       <Button 
                         className={cn("w-full font-bold gap-2", sourceVerified ? "bg-teal-600 hover:bg-teal-700" : "bg-primary")}
