@@ -16,15 +16,14 @@ import {
 import { 
   Download, 
   Plus, 
-  RotateCcw, 
-  History, 
   User,
   LayoutGrid,
   Settings,
-  Loader2
+  Loader2,
+  History
 } from "lucide-react"
 import { useSearchParams, useRouter } from "next/navigation"
-import { Suspense, useState } from "react"
+import { Suspense, useState, useMemo } from "react"
 import { useToast } from "@/hooks/use-toast"
 
 function CheckpointContent() {
@@ -35,20 +34,45 @@ function CheckpointContent() {
   const frequency = searchParams.get('frequency') || '1,000'
   const [isCreating, setIsCreating] = useState(false)
 
-  const history = [
+  const [historyItems, setHistoryItems] = useState([
     { id: "CP-001", timestamp: "10:15 AM", records: "3,000", phase: "Extraction", status: "Archive" },
     { id: "CP-002", timestamp: "10:25 AM", records: "6,000", phase: "Validation", status: "Archive" },
     { id: "CP-003", timestamp: "10:35 AM", records: "9,000", phase: "Transformation", status: "Archive" },
     { id: "CP-004", timestamp: "10:45 AM", records: "12,000", phase: "Transformation", status: "Active" },
-  ]
+  ])
+
+  const latestCheckpoint = useMemo(() => historyItems[historyItems.length - 1], [historyItems])
 
   const handleCreateCheckpoint = async () => {
     setIsCreating(true)
+    
+    // Simulate engine work
     await new Promise(resolve => setTimeout(resolve, 2000))
+    
+    const nextId = `CP-00${historyItems.length + 1}`
+    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    const records = (parseInt(latestCheckpoint.records.replace(/,/g, '')) + 1000).toLocaleString()
+    
+    const newCheckpoint = {
+      id: nextId,
+      timestamp: now,
+      records: records,
+      phase: "Transformation",
+      status: "Active"
+    }
+
+    // Mark previous active as archive
+    const updatedHistory = historyItems.map(item => ({
+      ...item,
+      status: "Archive"
+    }))
+
+    setHistoryItems([...updatedHistory, newCheckpoint])
     setIsCreating(false)
+
     toast({
-      title: "Checkpoint Created",
-      description: `Snapshot CP-005 successfully generated for ${migrationId}.`,
+      title: "Checkpoint Generated",
+      description: `State snapshot ${nextId} successfully captured and stored.`,
     })
   }
 
@@ -57,7 +81,6 @@ function CheckpointContent() {
       title: "Preparing Download",
       description: "Compiling checkpoint JSON schema...",
     })
-    // Simulate download
     setTimeout(() => {
       const element = document.createElement("a");
       const file = new Blob(["{ \"checkpoint\": \"data\" }"], {type: 'text/plain'});
@@ -115,17 +138,17 @@ function CheckpointContent() {
         <div className="grid grid-cols-4 gap-8 py-8 border-y border-slate-100">
           <div className="text-center space-y-1">
             <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Last Checkpoint</div>
-            <div className="text-xl font-bold text-slate-900">10:45 AM</div>
+            <div className="text-xl font-bold text-slate-900">{latestCheckpoint.timestamp}</div>
           </div>
           <div className="text-center space-y-1">
             <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Records Saved</div>
-            <div className="text-xl font-bold text-slate-900">12,000</div>
-            <div className="text-[10px] font-bold text-slate-400">of 28,065 total</div>
+            <div className="text-xl font-bold text-slate-900 tabular-nums">{latestCheckpoint.records}</div>
+            <div className="text-[10px] font-bold text-slate-400">total persisted</div>
           </div>
           <div className="text-center space-y-3">
-            <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Checkpoint File</div>
+            <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Active Snapshot</div>
             <div className="flex flex-col items-center gap-2">
-              <span className="text-[11px] font-medium text-slate-500 font-code">migration_checkpoint.json</span>
+              <span className="text-[11px] font-medium text-slate-500 font-code">{latestCheckpoint.id}.json</span>
               <Button size="sm" variant="secondary" className="bg-indigo-500 hover:bg-indigo-600 text-white gap-2 h-8 px-4 text-xs font-bold" onClick={handleDownload}>
                 <Download className="h-3.5 w-3.5" /> Download
               </Button>
@@ -140,7 +163,7 @@ function CheckpointContent() {
 
         <div className="flex justify-start">
           <Badge className="bg-teal-500 hover:bg-teal-500 text-white font-bold px-3 py-1 border-none rounded-md">
-            CP-004 (Active)
+            {latestCheckpoint.id} (Active)
           </Badge>
         </div>
 
@@ -161,7 +184,7 @@ function CheckpointContent() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {history.map((cp) => (
+                {[...historyItems].reverse().map((cp) => (
                   <TableRow key={cp.id} className="border-slate-100">
                     <TableCell className="text-center text-xs font-medium text-slate-600">{cp.id}</TableCell>
                     <TableCell className="text-center text-xs font-medium text-slate-600">{cp.timestamp}</TableCell>
