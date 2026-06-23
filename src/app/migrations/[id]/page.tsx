@@ -68,9 +68,7 @@ export default function ExecutionPage() {
   }
 
   const entityTotals = [
-    { label: "Templates", count: 125, total: 200 },
-    { label: "Lists", count: 48, total: 50 },
-    { label: "Workflows", count: 16, total: 16 },
+    { label: "Email Templates", count: 125, total: 200 },
     { label: "Landing Pages", count: 22, total: 30 },
     { label: "Forms", count: 12, total: 12 },
   ]
@@ -256,10 +254,10 @@ export default function ExecutionPage() {
                 <CardContent className="p-0">
                   <div className="divide-y divide-slate-50 font-code text-[10px]">
                     {[
-                      { id: "WF-1008", name: "Onboarding Flow", status: "SUCCESS" },
-                      { id: "WF-1007", name: "Checkout Sequence", status: "SUCCESS" },
-                      { id: "LP-0022", name: "Winter Promo", status: "FAIL", error: "Missing Tag" },
-                      { id: "WF-1006", name: "Dormant User Re-eng", status: "SUCCESS" },
+                      { id: "EM-2201", name: "Monthly Newsletter", status: "SUCCESS" },
+                      { id: "LP-0023", name: "Spring Collection", status: "SUCCESS" },
+                      { id: "FM-0912", name: "Contact Us v2", status: "SUCCESS" },
+                      { id: "EM-2202", name: "Welcome Series 1", status: "FAIL", error: "Missing Tag" },
                     ].map((record, i) => (
                       <div key={i} className="flex items-center justify-between px-6 py-2.5 hover:bg-slate-50 transition-colors">
                         <div className="flex items-center gap-3">

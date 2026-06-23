@@ -33,14 +33,14 @@ function AuditContent() {
   const [searchTerm, setSearchTerm] = useState("")
 
   const auditRecords = [
-    { id: "WF-1008", type: "Workflow", name: "Onboarding Flow", status: "SUCCESS", timestamp: "14:22:01", size: "12 KB" },
-    { id: "WF-1007", type: "Workflow", name: "Checkout Sequence", status: "SUCCESS", timestamp: "14:21:55", size: "15 KB" },
-    { id: "LP-0022", type: "Landing Page", name: "Winter Promo", status: "FAIL", timestamp: "14:21:40", error: "Missing Target Tag ID", size: "8 KB" },
-    { id: "WF-1006", type: "Workflow", name: "Dormant User Re-eng", status: "SUCCESS", timestamp: "14:21:32", size: "11 KB" },
-    { id: "FM-0912", type: "Form", name: "Contact Us v2", status: "SUCCESS", timestamp: "14:21:15", size: "4 KB" },
-    { id: "EM-2201", type: "Email", name: "Monthly Newsletter", status: "SUCCESS", timestamp: "14:21:02", size: "22 KB" },
-    { id: "EM-2202", type: "Email", name: "Welcome Series 1", status: "FAIL", timestamp: "14:20:45", error: "Invalid Asset URL Reference", size: "18 KB" },
-    { id: "LP-0023", type: "Landing Page", name: "Spring Collection", status: "SUCCESS", timestamp: "14:20:30", size: "25 KB" },
+    { id: "LP-0023", type: "Landing Page", name: "Spring Collection", status: "SUCCESS", timestamp: "14:22:01", size: "25 KB" },
+    { id: "FM-0912", type: "Form", name: "Contact Us v2", status: "SUCCESS", timestamp: "14:21:55", size: "4 KB" },
+    { id: "EM-2201", type: "Email Template", name: "Monthly Newsletter", status: "SUCCESS", timestamp: "14:21:40", size: "22 KB" },
+    { id: "LP-0022", type: "Landing Page", name: "Winter Promo", status: "FAIL", timestamp: "14:21:32", error: "Missing Target Tag ID", size: "8 KB" },
+    { id: "EM-2202", type: "Email Template", name: "Welcome Series 1", status: "FAIL", timestamp: "14:21:15", error: "Invalid Asset URL Reference", size: "18 KB" },
+    { id: "LP-0024", type: "Landing Page", name: "Early Access", status: "SUCCESS", timestamp: "14:21:02", size: "12 KB" },
+    { id: "FM-0913", type: "Form", name: "Lead Gen v1", status: "SUCCESS", timestamp: "14:20:45", size: "5 KB" },
+    { id: "EM-2203", type: "Email Template", name: "Promo Flash Sale", status: "SUCCESS", timestamp: "14:20:30", size: "15 KB" },
   ]
 
   const filteredRecords = useMemo(() => {

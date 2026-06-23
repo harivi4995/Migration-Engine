@@ -149,7 +149,6 @@ export default function NewMigrationWizard() {
 
   const handleFixIssues = async () => {
     setIsFixingIssues(true)
-    // Simulate AI resolving discrepancies
     await new Promise(resolve => setTimeout(resolve, 2000))
     
     setDryRunStats(prev => ({
@@ -250,7 +249,12 @@ export default function NewMigrationWizard() {
     { 
       label: `Scope: Access Check (${Object.entries(selectedEntities)
         .filter(([_, v]) => v)
-        .map(([k]) => k.charAt(0).toUpperCase() + k.slice(1))
+        .map(([k]) => {
+          if (k === 'email') return 'Email Templates';
+          if (k === 'landing') return 'Landing Pages';
+          if (k === 'forms') return 'Forms';
+          return k;
+        })
         .join(", ")})`, 
       status: hasRunDryRun ? (dryRunStats.warnings === 0 ? "PASS" : "WARN") : "READY" 
     },
@@ -643,7 +647,9 @@ export default function NewMigrationWizard() {
                       <div className="space-y-4">
                         {Object.entries(selectedEntities).filter(([_, v]) => v).map(([key]) => (
                           <div key={key} className="flex justify-between items-center border-b border-white/10 pb-2">
-                            <span className="text-xs font-medium text-slate-400 capitalize">{key}</span>
+                            <span className="text-xs font-medium text-slate-400 capitalize">
+                              {key === 'email' ? 'Email Templates' : key === 'landing' ? 'Landing Pages' : 'Forms'}
+                            </span>
                             <span className="text-sm font-bold">
                               {Math.floor(displayVolume / Object.values(selectedEntities).filter(Boolean).length).toLocaleString()}
                             </span>
