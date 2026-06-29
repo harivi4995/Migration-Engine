@@ -33,14 +33,14 @@ function AuditContent() {
   const [searchTerm, setSearchTerm] = useState("")
 
   const auditRecords = [
-    { id: "LP-0023", type: "Landing Page", name: "Spring Collection", status: "SUCCESS", timestamp: "14:22:01", size: "25 KB" },
-    { id: "FM-0912", type: "Form", name: "Contact Us v2", status: "SUCCESS", timestamp: "14:21:55", size: "4 KB" },
-    { id: "EM-2201", type: "Email Template", name: "Monthly Newsletter", status: "SUCCESS", timestamp: "14:21:40", size: "22 KB" },
-    { id: "LP-0022", type: "Landing Page", name: "Winter Promo", status: "FAIL", timestamp: "14:21:32", error: "Missing Target Tag ID", size: "8 KB" },
-    { id: "EM-2202", type: "Email Template", name: "Welcome Series 1", status: "FAIL", timestamp: "14:21:15", error: "Invalid Asset URL Reference", size: "18 KB" },
-    { id: "LP-0024", type: "Landing Page", name: "Early Access", status: "SUCCESS", timestamp: "14:21:02", size: "12 KB" },
-    { id: "FM-0913", type: "Form", name: "Lead Gen v1", status: "SUCCESS", timestamp: "14:20:45", size: "5 KB" },
-    { id: "EM-2203", type: "Email Template", name: "Promo Flash Sale", status: "SUCCESS", timestamp: "14:20:30", size: "15 KB" },
+    { id: "CP-4402", type: "Email Campaign", name: "Summer Promo 26", status: "SUCCESS", timestamp: "14:22:01", size: "45 KB" },
+    { id: "WF-0912", type: "Workflow", name: "Onboarding Flow", status: "SUCCESS", timestamp: "14:21:55", size: "8 KB" },
+    { id: "PR-1120", type: "Custom Property", name: "Global Price Index", status: "FAIL", timestamp: "14:21:32", error: "Missing Target Mapping", size: "2 KB" },
+    { id: "LP-0023", type: "Landing Page", name: "Spring Collection", status: "SUCCESS", timestamp: "14:21:02", size: "25 KB" },
+    { id: "EM-2201", type: "Email Template", name: "Monthly Newsletter", status: "SUCCESS", timestamp: "14:20:45", size: "22 KB" },
+    { id: "FM-0913", type: "Form", name: "Lead Gen v1", status: "SUCCESS", timestamp: "14:20:30", size: "5 KB" },
+    { id: "WF-0913", type: "Workflow", name: "Dormant User Re-engage", status: "SUCCESS", timestamp: "14:20:15", size: "12 KB" },
+    { id: "CP-4403", type: "Email Campaign", name: "Holiday Flash Sale", status: "SUCCESS", timestamp: "14:19:55", size: "38 KB" },
   ]
 
   const filteredRecords = useMemo(() => {

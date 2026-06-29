@@ -85,7 +85,10 @@ export default function NewMigrationWizard() {
   const [selectedEntities, setSelectedEntities] = useState({
     email: false,
     landing: false,
-    forms: false
+    forms: false,
+    campaigns: false,
+    workflows: false,
+    properties: false
   })
 
   const [dryRunStats, setDryRunStats] = useState({
@@ -249,7 +252,20 @@ export default function NewMigrationWizard() {
     { id: "email", label: "Email Templates" },
     { id: "landing", label: "Landing Pages" },
     { id: "forms", label: "Forms" },
+    { id: "campaigns", label: "Email Campaigns" },
+    { id: "workflows", label: "Workflows" },
+    { id: "properties", label: "Custom Properties" },
   ]
+
+  const getActiveEntitiesString = () => {
+    return Object.entries(selectedEntities)
+      .filter(([_, v]) => v)
+      .map(([k]) => {
+        const e = entities.find(entity => entity.id === k);
+        return e ? e.label : k;
+      })
+      .join(", ");
+  }
 
   const preFlightChecks = [
     { label: `Source: ${sourcePlatform || 'HubSpot'} Connection`, status: sourceVerified ? "PASS" : "FAIL" },
@@ -258,15 +274,7 @@ export default function NewMigrationWizard() {
     { label: `API Limits: Rate Throttling Verified`, status: "PASS" },
     { label: `Persistence: Checkpoint Interval (${checkpoint} records)`, status: "PASS" },
     { 
-      label: `Scope: Access Check (${Object.entries(selectedEntities)
-        .filter(([_, v]) => v)
-        .map(([k]) => {
-          if (k === 'email') return 'Email Templates';
-          if (k === 'landing') return 'Landing Pages';
-          if (k === 'forms') return 'Forms';
-          return k;
-        })
-        .join(", ")})`, 
+      label: `Scope: Access Check (${getActiveEntitiesString()})`, 
       status: hasRunDryRun ? (dryRunStats.warnings === 0 ? "PASS" : "WARN") : "READY" 
     },
   ]
@@ -478,20 +486,22 @@ export default function NewMigrationWizard() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
                    <div className="space-y-4">
                       <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Migration Scope</p>
-                      {entities.map(e => (
-                        <div key={e.id} className="flex items-center gap-3">
-                          <Checkbox 
-                            id={e.id} 
-                            checked={selectedEntities[e.id as keyof typeof selectedEntities]}
-                            onCheckedChange={(checked) => {
-                              setSelectedEntities(prev => ({ ...prev, [e.id]: !!checked }));
-                              setHasRunDryRun(false);
-                              setFiltersApplied(false);
-                            }}
-                          />
-                          <Label htmlFor={e.id} className="text-sm font-medium">{e.label}</Label>
-                        </div>
-                      ))}
+                      <div className="grid grid-cols-1 gap-3">
+                        {entities.map(e => (
+                          <div key={e.id} className="flex items-center gap-3">
+                            <Checkbox 
+                              id={e.id} 
+                              checked={selectedEntities[e.id as keyof typeof selectedEntities]}
+                              onCheckedChange={(checked) => {
+                                setSelectedEntities(prev => ({ ...prev, [e.id]: !!checked }));
+                                setHasRunDryRun(false);
+                                setFiltersApplied(false);
+                              }}
+                            />
+                            <Label htmlFor={e.id} className="text-sm font-medium">{e.label}</Label>
+                          </div>
+                        ))}
+                      </div>
                       {!Object.values(selectedEntities).some(Boolean) && (
                         <p className="text-[10px] text-red-500 font-bold uppercase animate-pulse">Select at least one entity to proceed.</p>
                       )}
@@ -642,16 +652,19 @@ export default function NewMigrationWizard() {
                     <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Migration Summary</p>
                     <div className="bg-slate-900 rounded-2xl p-6 text-white space-y-6 shadow-xl">
                       <div className="space-y-4">
-                        {Object.entries(selectedEntities).filter(([_, v]) => v).map(([key]) => (
-                          <div key={key} className="flex justify-between items-center border-b border-white/10 pb-2">
-                            <span className="text-xs font-medium text-slate-400 capitalize">
-                              {key === 'email' ? 'Email Templates' : key === 'landing' ? 'Landing Pages' : 'Forms'}
-                            </span>
-                            <span className="text-sm font-bold">
-                              {Math.floor(displayVolume / (Object.values(selectedEntities).filter(Boolean).length || 1)).toLocaleString()}
-                            </span>
-                          </div>
-                        ))}
+                        {Object.entries(selectedEntities).filter(([_, v]) => v).map(([key]) => {
+                          const e = entities.find(entity => entity.id === key);
+                          return (
+                            <div key={key} className="flex justify-between items-center border-b border-white/10 pb-2">
+                              <span className="text-xs font-medium text-slate-400">
+                                {e ? e.label : key}
+                              </span>
+                              <span className="text-sm font-bold">
+                                {Math.floor(displayVolume / (Object.values(selectedEntities).filter(Boolean).length || 1)).toLocaleString()}
+                              </span>
+                            </div>
+                          );
+                        })}
                       </div>
                       
                       <div className="pt-4 flex flex-col items-center gap-2">

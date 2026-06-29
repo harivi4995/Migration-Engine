@@ -147,6 +147,9 @@ export default function ExecutionPage() {
     { label: "Email Templates", count: job?.status === 'Completed' ? 200 : (job?.status === 'Scheduled' ? 0 : 125), total: 200 },
     { label: "Landing Pages", count: job?.status === 'Completed' ? 30 : (job?.status === 'Scheduled' ? 0 : 22), total: 30 },
     { label: "Forms", count: job?.status === 'Completed' ? 12 : (job?.status === 'Scheduled' ? 0 : 12), total: 12 },
+    { label: "Email Campaigns", count: job?.status === 'Completed' ? 45 : (job?.status === 'Scheduled' ? 0 : 30), total: 45 },
+    { label: "Workflows", count: job?.status === 'Completed' ? 88 : (job?.status === 'Scheduled' ? 0 : 60), total: 88 },
+    { label: "Custom Properties", count: job?.status === 'Completed' ? 150 : (job?.status === 'Scheduled' ? 0 : 100), total: 150 },
   ]
 
   const phases = [
@@ -409,9 +412,9 @@ export default function ExecutionPage() {
                     ) : (
                       [
                         { id: "EM-2201", name: "Monthly Newsletter", status: "SUCCESS" },
-                        { id: "LP-0023", name: "Spring Collection", status: "SUCCESS" },
-                        { id: "FM-0912", name: "Contact Us v2", status: "SUCCESS" },
-                        { id: "EM-2202", name: "Welcome Series 1", status: job.status === 'Completed' ? 'SUCCESS' : 'FAIL', error: job.status === 'Completed' ? null : "Missing Tag" },
+                        { id: "WF-0912", name: "Onboarding Flow", status: "SUCCESS" },
+                        { id: "CP-4402", name: "Summer Promo 26", status: "SUCCESS" },
+                        { id: "PR-1120", name: "Global Price Index", status: job.status === 'Completed' ? 'SUCCESS' : 'FAIL', error: job.status === 'Completed' ? null : "Missing Key" },
                       ].map((record, i) => (
                         <div key={i} className="flex items-center justify-between px-6 py-2.5 hover:bg-slate-50 transition-colors">
                           <div className="flex items-center gap-3">
