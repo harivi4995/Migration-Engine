@@ -102,9 +102,9 @@ export default function NewMigrationWizard() {
 
   const displayVolume = useMemo(() => {
     if (filtersApplied) return filteredStats.total;
-    if (hasRunDryRun) return dryRunStats.scanned;
+    if (hasRunDryRun) return dryRunStats.ready;
     return 0;
-  }, [filtersApplied, filteredStats.total, dryRunStats.scanned, hasRunDryRun]);
+  }, [filtersApplied, filteredStats.total, dryRunStats.ready, hasRunDryRun]);
 
   const handleTestConnection = async () => {
     setIsTestingConnection(true)
@@ -283,7 +283,7 @@ export default function NewMigrationWizard() {
       return basicValidation;
     }
     if (currentStep === 3) return !Object.values(selectedEntities).some(Boolean);
-    if (currentStep === 4) return !hasRunDryRun || dryRunStats.warnings > 0;
+    if (currentStep === 4) return !hasRunDryRun;
     return false;
   }
 
@@ -664,7 +664,7 @@ export default function NewMigrationWizard() {
                           {displayVolume.toLocaleString()}
                         </div>
                         <span className="text-[10px] font-bold text-slate-500 uppercase">
-                          {filtersApplied ? "Records in range" : "Verified Dry Run Count"}
+                          {filtersApplied ? "Records in range" : "Verified Ready Count"}
                         </span>
                       </div>
                     </div>
