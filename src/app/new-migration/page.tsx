@@ -213,7 +213,9 @@ export default function NewMigrationWizard() {
       scheduledAt: scheduledAt,
       autoCheckpointEnabled: true,
       checkpointIntervalRecords: parseInt(checkpoint) || 1000,
-      checkpointIntervalMinutes: 15
+      checkpointIntervalMinutes: 15,
+      migrationMode: "Phased (Recommended)",
+      batchSize: parseInt(batchSize) || 500
     }
 
     // Initiate write without awaiting to leverage optimistic local cache updates

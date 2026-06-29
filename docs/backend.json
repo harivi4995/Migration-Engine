@@ -34,7 +34,9 @@
         "scheduledAt": { "type": "string", "format": "date-time" },
         "autoCheckpointEnabled": { "type": "boolean" },
         "checkpointIntervalRecords": { "type": "number" },
-        "checkpointIntervalMinutes": { "type": "number" }
+        "checkpointIntervalMinutes": { "type": "number" },
+        "migrationMode": { "type": "string" },
+        "batchSize": { "type": "number" }
       },
       "required": ["jobId", "name", "source", "target", "status"]
     }
