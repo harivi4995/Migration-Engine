@@ -61,7 +61,7 @@ export function AppSidebar() {
           </div>
           <div className="flex flex-col group-data-[collapsible=icon]:hidden">
             <span className="text-lg font-bold tracking-tight text-white uppercase">MigraFlow</span>
-            <span className="text-[10px] font-bold text-white/40 tracking-widest uppercase">Engine V2.4</span>
+            <span className="text-[10px] font-bold text-white/40 tracking-widest uppercase">Engine Runtime</span>
           </div>
         </div>
       </SidebarHeader>

@@ -7,8 +7,8 @@ import { Terminal as TerminalIcon, ShieldCheck, Cpu } from "lucide-react"
 
 export default function CliPage() {
   const [history, setHistory] = useState<string[]>([
-    "MigraFlow Engine v2.4.0 (Build 9928) - Operational",
-    "System: Core Runtime 1.18.2, Engine ID: mfe-node-01",
+    "MigraFlow Engine - Operational",
+    "System: Core Runtime, Engine ID: mfe-node-01",
     "Security: Auth context loaded for user 'admin_root'",
     "Type 'help' for a list of available commands.",
     ""

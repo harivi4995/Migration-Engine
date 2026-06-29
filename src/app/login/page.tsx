@@ -83,12 +83,6 @@ export default function LoginPage() {
             </TabsContent>
           </Tabs>
         </Card>
-        
-        <div className="mt-8 text-center">
-          <p className="text-xs text-slate-400 font-medium uppercase tracking-widest">
-            v2.4.0 Production Environment
-          </p>
-        </div>
       </div>
     </div>
   )

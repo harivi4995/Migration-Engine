@@ -22,7 +22,7 @@ import { RouteDisplay } from "../migrations/page"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 const globalLogs = [
-  { timestamp: "2023-10-24 14:02:11", event: "Engine Init", status: "Info", details: "MigraFlow Engine v2.4 initialized on node-01.", user: "System" },
+  { timestamp: "2023-10-24 14:02:11", event: "Engine Init", status: "Info", details: "MigraFlow Engine initialized on node-01.", user: "System" },
   { timestamp: "2023-10-24 14:05:45", event: "Auth Success", status: "Info", details: "Admin session established for operator m_chen.", user: "Security" },
   { timestamp: "2023-10-24 14:20:00", event: "System Audit", status: "Audit", details: "Global security mode verified on mfe-node-01.", user: "Security" },
 ]
