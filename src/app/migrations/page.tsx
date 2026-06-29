@@ -24,7 +24,8 @@ import {
   Loader2,
   Database,
   FlaskConical,
-  Settings2
+  Settings2,
+  Settings
 } from "lucide-react"
 import { useMemo, useState } from "react"
 import { cn } from "@/lib/utils"
@@ -91,7 +92,9 @@ export default function MigrationsPage() {
         createdAt: new Date(Date.now() - 3600000).toISOString(),
         autoCheckpointEnabled: true,
         checkpointIntervalRecords: 1000,
-        checkpointIntervalMinutes: 15
+        checkpointIntervalMinutes: 15,
+        migrationMode: "Phased (Recommended)",
+        batchSize: 500
       },
       {
         jobId: "MIG-2026-002",
@@ -107,40 +110,9 @@ export default function MigrationsPage() {
         createdAt: new Date(Date.now() - 86400000).toISOString(),
         autoCheckpointEnabled: false,
         checkpointIntervalRecords: 1000,
-        checkpointIntervalMinutes: 15
-      },
-      {
-        jobId: "MIG-2026-003",
-        name: "Legacy CRM Migration",
-        tenant: "Salesforce Migration",
-        businessUnit: "Customer Success",
-        source: "Salesforce",
-        sourceToken: "sf-oauth-test",
-        target: "Resulticks",
-        status: "Failed",
-        progress: 42,
-        items: "8,900 records",
-        createdAt: new Date(Date.now() - 172800000).toISOString(),
-        autoCheckpointEnabled: false,
-        checkpointIntervalRecords: 1000,
-        checkpointIntervalMinutes: 15
-      },
-      {
-        jobId: "MIG-2026-004",
-        name: "Scheduled Lead Import",
-        tenant: "Lead Gen BU",
-        businessUnit: "Demand Gen",
-        source: "HubSpot",
-        sourceToken: "demo-token-999",
-        target: "Resulticks",
-        status: "Scheduled",
-        progress: 0,
-        items: "5,000 records",
-        createdAt: new Date().toISOString(),
-        scheduledAt: new Date(Date.now() + 86400000).toISOString(),
-        autoCheckpointEnabled: true,
-        checkpointIntervalRecords: 500,
-        checkpointIntervalMinutes: 10
+        checkpointIntervalMinutes: 15,
+        migrationMode: "Phased (Recommended)",
+        batchSize: 1000
       }
     ]
 
@@ -150,7 +122,7 @@ export default function MigrationsPage() {
       }
       toast({
         title: "Test Data Seeded",
-        description: "Four migrations with various statuses have been added to the engine.",
+        description: "Migration records have been added to the engine.",
       })
     } catch (e) {
       toast({
@@ -255,10 +227,15 @@ export default function MigrationsPage() {
                               <MoreHorizontal className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-48">
+                          <DropdownMenuContent align="end" className="w-56">
                             <DropdownMenuItem className="gap-2" asChild>
                               <Link href={`/migrations/${job.jobId}`}>
                                 <FileSearch className="h-4 w-4" /> View Console
+                              </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem className="gap-2" asChild>
+                              <Link href={`/migrations/${job.jobId}/settings`}>
+                                <Settings className="h-4 w-4" /> Execution Settings
                               </Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem className="gap-2" asChild>

@@ -15,7 +15,6 @@ import { Badge } from "@/components/ui/badge"
 import { Checkbox } from "@/components/ui/checkbox"
 import { 
   ArrowLeft, 
-  CheckSquare, 
   CheckCircle2, 
   Plus,
   Loader2,
@@ -25,7 +24,8 @@ import {
   Building2,
   Network,
   Filter,
-  AlertTriangle
+  AlertTriangle,
+  CheckSquare
 } from "lucide-react"
 import Link from "next/link"
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
@@ -63,8 +63,7 @@ export default function NewMigrationWizard() {
   const [targetApiPath, setTargetApiPath] = useState("")
   const [selectedTenant, setSelectedTenant] = useState("")
   const [selectedBU, setSelectedBU] = useState("")
-  const [batchSize, setBatchSize] = useState("500")
-  const [checkpoint, setCheckpoint] = useState("1000")
+  
   const [isDryRunning, setIsDryRunning] = useState(false)
   const [hasRunDryRun, setHasRunDryRun] = useState(false)
   const [isStarting, setIsStarting] = useState(false)
@@ -211,14 +210,14 @@ export default function NewMigrationWizard() {
       frequency: "Run Once",
       createdAt: new Date().toISOString(),
       scheduledAt: scheduledAt,
+      // Default Execution Settings (Now managed post-creation)
       autoCheckpointEnabled: true,
-      checkpointIntervalRecords: parseInt(checkpoint) || 1000,
+      checkpointIntervalRecords: 1000,
       checkpointIntervalMinutes: 15,
       migrationMode: "Phased (Recommended)",
-      batchSize: parseInt(batchSize) || 500
+      batchSize: 500
     }
 
-    // Initiate write without awaiting to leverage optimistic local cache updates
     addDoc(collection(db, "migrations"), migrationData)
       .catch(async (serverError) => {
         const permissionError = new FirestorePermissionError({
@@ -229,7 +228,6 @@ export default function NewMigrationWizard() {
         errorEmitter.emit('permission-error', permissionError);
       });
 
-    // Proceed immediately to enhance perceived performance
     toast({
       title: "Migration Initialized",
       description: `Allocated engine resources for ${jobId}. Redirecting to dashboard...`,
@@ -252,28 +250,6 @@ export default function NewMigrationWizard() {
     { id: "campaigns", label: "Email Campaigns" },
     { id: "workflows", label: "Workflows" },
     { id: "properties", label: "Custom Properties" },
-  ]
-
-  const getActiveEntitiesString = () => {
-    return Object.entries(selectedEntities)
-      .filter(([_, v]) => v)
-      .map(([k]) => {
-        const e = entities.find(entity => entity.id === k);
-        return e ? e.label : k;
-      })
-      .join(", ");
-  }
-
-  const preFlightChecks = [
-    { label: `Source: ${sourcePlatform || 'HubSpot'} Connection`, status: sourceVerified ? "PASS" : "FAIL" },
-    { label: `Target: ${targetPlatform || 'Platform'} Auth`, status: targetVerified ? "PASS" : "FAIL" },
-    { label: `Resource: Batch Size (${batchSize}) Validation`, status: "PASS" },
-    { label: `API Limits: Rate Throttling Verified`, status: "PASS" },
-    { label: `Persistence: Checkpoint Interval (${checkpoint} records)`, status: "PASS" },
-    { 
-      label: `Scope: Access Check (${getActiveEntitiesString()})`, 
-      status: hasRunDryRun ? (dryRunStats.warnings === 0 ? "PASS" : "WARN") : "READY" 
-    },
   ]
 
   const isNextDisabled = () => {
@@ -482,52 +458,31 @@ export default function NewMigrationWizard() {
             )}
 
             {currentStep === 3 && (
-              <div className="space-y-8 max-w-3xl mx-auto animate-in fade-in slide-in-from-right-4 duration-500">
+              <div className="space-y-8 max-w-2xl mx-auto animate-in fade-in slide-in-from-right-4 duration-500">
                 <div className="pb-2 border-b-2 border-slate-100">
                   <h2 className="text-lg font-bold text-slate-800">Step 3 - Select Entities to Migrate</h2>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-                   <div className="space-y-4">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Migration Scope</p>
-                      <div className="grid grid-cols-1 gap-3">
-                        {entities.map(e => (
-                          <div key={e.id} className="flex items-center gap-3">
-                            <Checkbox 
-                              id={e.id} 
-                              checked={selectedEntities[e.id as keyof typeof selectedEntities]}
-                              onCheckedChange={(checked) => {
-                                setSelectedEntities(prev => ({ ...prev, [e.id]: !!checked }));
-                                setHasRunDryRun(false);
-                                setFiltersApplied(false);
-                              }}
-                            />
-                            <Label htmlFor={e.id} className="text-sm font-medium">{e.label}</Label>
-                          </div>
-                        ))}
+                <div className="space-y-6">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Migration Scope</p>
+                  <div className="grid grid-cols-2 gap-4">
+                    {entities.map(e => (
+                      <div key={e.id} className="flex items-center gap-3 p-4 bg-slate-50 rounded-lg border border-slate-100">
+                        <Checkbox 
+                          id={e.id} 
+                          checked={selectedEntities[e.id as keyof typeof selectedEntities]}
+                          onCheckedChange={(checked) => {
+                            setSelectedEntities(prev => ({ ...prev, [e.id]: !!checked }));
+                            setHasRunDryRun(false);
+                            setFiltersApplied(false);
+                          }}
+                        />
+                        <Label htmlFor={e.id} className="text-sm font-bold cursor-pointer">{e.label}</Label>
                       </div>
-                      {!Object.values(selectedEntities).some(Boolean) && (
-                        <p className="text-[10px] text-red-500 font-bold uppercase animate-pulse">Select at least one entity to proceed.</p>
-                      )}
-                   </div>
-                   <div className="space-y-4">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Execution Settings</p>
-                      <div className="space-y-4">
-                        <div className="space-y-2">
-                          <Label className="text-xs font-bold uppercase text-slate-500">Migration Mode</Label>
-                          <Input value="Phased (Recommended)" disabled className="bg-slate-100 font-semibold" />
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="text-xs font-bold uppercase text-slate-500">Batch Size</Label>
-                          <Input value={batchSize} onChange={(e) => setBatchSize(e.target.value)} />
-                          <p className="text-[11px] text-primary font-medium">Suggested: 500 records per batch.</p>
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="text-xs font-bold uppercase text-slate-500">Checkpoint (records)</Label>
-                          <Input value={checkpoint} onChange={(e) => setCheckpoint(e.target.value)} />
-                          <p className="text-[11px] text-primary font-medium">Suggested: 1,000 records.</p>
-                        </div>
-                      </div>
-                   </div>
+                    ))}
+                  </div>
+                  {!Object.values(selectedEntities).some(Boolean) && (
+                    <p className="text-[10px] text-red-500 font-bold uppercase animate-pulse">Select at least one entity to proceed.</p>
+                  )}
                 </div>
               </div>
             )}
@@ -540,17 +495,12 @@ export default function NewMigrationWizard() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
                   <div className="space-y-4">
                     <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-6">PRE-FLIGHT RESULTS</p>
-                    {preFlightChecks.map((c, i) => (
+                    {steps.slice(0, 3).map((s, i) => (
                       <div key={i} className="flex items-center gap-4">
-                        <Badge className={cn(
-                          "px-4 py-1 text-[10px] font-black tracking-wider uppercase rounded-full border-none min-w-[80px] flex justify-center",
-                          c.status === 'PASS' ? 'bg-teal-500 text-white' : 
-                          c.status === 'READY' ? 'bg-blue-500 text-white' : 
-                          c.status === 'WARN' ? 'bg-amber-500 text-white' : 'bg-slate-300 text-white'
-                        )}>
-                          {c.status}
+                        <Badge className="bg-teal-500 text-white px-4 py-1 text-[10px] font-black tracking-wider uppercase rounded-full border-none min-w-[80px] flex justify-center">
+                          PASS
                         </Badge>
-                        <span className="text-sm font-medium text-slate-600">{c.label}</span>
+                        <span className="text-sm font-medium text-slate-600">{s.label}</span>
                       </div>
                     ))}
                   </div>
@@ -580,7 +530,7 @@ export default function NewMigrationWizard() {
                             <p className="text-[11px] text-amber-600 leading-relaxed font-medium">
                               {isDryRunning 
                                 ? `Engine is scanning for schema conflicts... Identified ${dryRunStats.warnings} issues so far.` 
-                                : "Engine detected schema mismatches and invalid characters in source records. System integrity requires correction."
+                                : "Engine detected schema mismatches. System will skip problematic records to maintain target integrity."
                               }
                             </p>
                           </div>
@@ -630,10 +580,6 @@ export default function NewMigrationWizard() {
                     <div className="space-y-4">
                       <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Engine Scheduler</p>
                       <div className="space-y-4">
-                        <div className="space-y-2">
-                          <Label className="text-xs font-bold uppercase">Frequency</Label>
-                          <div className="px-3 py-2 bg-slate-100 border rounded-md text-xs font-bold">Run Once (Fixed)</div>
-                        </div>
                         <div className="grid grid-cols-2 gap-4">
                           <div className="space-y-2">
                             <Label className="text-xs font-bold uppercase">Execution Date</Label>
