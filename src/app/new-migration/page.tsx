@@ -83,9 +83,9 @@ export default function NewMigrationWizard() {
   const [scheduleTime, setScheduleTime] = useState("")
 
   const [selectedEntities, setSelectedEntities] = useState({
-    email: true,
-    landing: true,
-    forms: true
+    email: false,
+    landing: false,
+    forms: false
   })
 
   const [dryRunStats, setDryRunStats] = useState({
@@ -206,16 +206,26 @@ export default function NewMigrationWizard() {
       tenant: selectedTenant || "Global",
       businessUnit: selectedBU || "Default",
       source: sourcePlatform || "HubSpot",
-      target: targetPlatform === "Resulticks" ? "Resulticks Instance" : targetPlatform || "DAM",
+      target: targetPlatform || "Resulticks",
       status: scheduleDate ? "Scheduled" : "Active",
       progress: 0,
       items: `${displayVolume.toLocaleString()} records`,
       frequency: "Run Once",
       createdAt: new Date().toISOString(),
-      scheduledAt: scheduledAt
+      scheduledAt: scheduledAt,
+      autoCheckpointEnabled: true,
+      checkpointIntervalRecords: parseInt(checkpoint) || 1000,
+      checkpointIntervalMinutes: 15
     }
 
     addDoc(collection(db, "migrations"), migrationData)
+      .then(() => {
+        toast({
+          title: "Migration Initialized",
+          description: `Allocated engine resources for ${jobId}. Redirecting to dashboard...`,
+        })
+        router.push("/migrations")
+      })
       .catch((error) => {
         const permissionError = new FirestorePermissionError({
           path: "migrations",
@@ -223,14 +233,8 @@ export default function NewMigrationWizard() {
           requestResourceData: migrationData
         })
         errorEmitter.emit('permission-error', permissionError)
-      });
-
-    toast({
-      title: "Migration Initialized",
-      description: `Allocated engine resources for ${jobId}. Redirecting to dashboard...`,
-    })
-
-    router.push("/migrations")
+      })
+      .finally(() => setIsStarting(false));
   }
 
   const steps = [
@@ -276,6 +280,7 @@ export default function NewMigrationWizard() {
       }
       return basicValidation;
     }
+    if (currentStep === 3) return !Object.values(selectedEntities).some(Boolean);
     if (currentStep === 4) return !hasRunDryRun || dryRunStats.warnings > 0;
     return false;
   }
@@ -389,34 +394,10 @@ export default function NewMigrationWizard() {
                         <SelectValue placeholder="Select Target" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="DAM">DAM</SelectItem>
-                        <SelectItem value="Resulticks">Resulticks Instance</SelectItem>
+                        <SelectItem value="Resulticks">Resulticks</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
-
-                  {targetPlatform === "DAM" && (
-                    <div className="pt-4 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-bold uppercase text-slate-500">Client ID</Label>
-                          <Input placeholder="e.g. dam_prod_001" className="bg-slate-50/50" />
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-bold uppercase text-slate-500">Client Secret</Label>
-                          <Input type="password" placeholder="••••" className="bg-slate-50/50" />
-                        </div>
-                      </div>
-                      <Button 
-                        className={cn("w-full font-bold gap-2", targetVerified ? "bg-teal-600 hover:bg-teal-700" : "bg-primary")}
-                        onClick={handleTestTarget}
-                        disabled={isTestingTarget}
-                      >
-                        {isTestingTarget ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-                        Validate Target Auth
-                      </Button>
-                    </div>
-                  )}
 
                   {targetPlatform === "Resulticks" && (
                     <div className="pt-4 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
@@ -511,6 +492,9 @@ export default function NewMigrationWizard() {
                           <Label htmlFor={e.id} className="text-sm font-medium">{e.label}</Label>
                         </div>
                       ))}
+                      {!Object.values(selectedEntities).some(Boolean) && (
+                        <p className="text-[10px] text-red-500 font-bold uppercase animate-pulse">Select at least one entity to proceed.</p>
+                      )}
                    </div>
                    <div className="space-y-4">
                       <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Execution Settings</p>
@@ -664,7 +648,7 @@ export default function NewMigrationWizard() {
                               {key === 'email' ? 'Email Templates' : key === 'landing' ? 'Landing Pages' : 'Forms'}
                             </span>
                             <span className="text-sm font-bold">
-                              {Math.floor(displayVolume / Object.values(selectedEntities).filter(Boolean).length).toLocaleString()}
+                              {Math.floor(displayVolume / (Object.values(selectedEntities).filter(Boolean).length || 1)).toLocaleString()}
                             </span>
                           </div>
                         ))}
