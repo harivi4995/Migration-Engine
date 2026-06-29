@@ -23,7 +23,8 @@ import {
   Loader2,
   FileCheck,
   RotateCcw,
-  CalendarDays
+  CalendarDays,
+  Settings2
 } from "lucide-react"
 import { useParams, useRouter } from "next/navigation"
 import { useState, useEffect, useMemo } from "react"
@@ -270,6 +271,9 @@ export default function ExecutionPage() {
                     <Activity className="h-4 w-4" /> View Final Analytics
                   </Button>
                 )}
+                <Button variant="secondary" className="gap-2 font-bold px-6" onClick={() => router.push(`/migrations/${migrationId}/connection`)}>
+                  <Settings2 className="h-4 w-4" /> Edit Connection
+                </Button>
                 <Button variant="secondary" className="gap-2 font-bold px-6" onClick={() => router.push(`/checkpoints?jobId=${migrationId}`)}>
                   <MapPin className="h-4 w-4" /> Checkpoints
                 </Button>

@@ -23,7 +23,8 @@ import {
   MapPin,
   Loader2,
   Database,
-  FlaskConical
+  FlaskConical,
+  Settings2
 } from "lucide-react"
 import { useMemo, useState } from "react"
 import { cn } from "@/lib/utils"
@@ -82,7 +83,8 @@ export default function MigrationsPage() {
         tenant: "Marketing Ops",
         businessUnit: "Global Sales",
         source: "HubSpot",
-        target: "Resulticks Instance",
+        sourceToken: "demo-token-123",
+        target: "Resulticks",
         status: "Active",
         progress: 65,
         items: "12,430 records",
@@ -97,6 +99,7 @@ export default function MigrationsPage() {
         tenant: "Data Engineering",
         businessUnit: "Finance",
         source: "MySQL",
+        sourceToken: "db-pass-secure",
         target: "Snowflake",
         status: "Completed",
         progress: 100,
@@ -112,7 +115,8 @@ export default function MigrationsPage() {
         tenant: "Salesforce Migration",
         businessUnit: "Customer Success",
         source: "Salesforce",
-        target: "DAM",
+        sourceToken: "sf-oauth-test",
+        target: "Resulticks",
         status: "Failed",
         progress: 42,
         items: "8,900 records",
@@ -127,7 +131,8 @@ export default function MigrationsPage() {
         tenant: "Lead Gen BU",
         businessUnit: "Demand Gen",
         source: "HubSpot",
-        target: "Resulticks Instance",
+        sourceToken: "demo-token-999",
+        target: "Resulticks",
         status: "Scheduled",
         progress: 0,
         items: "5,000 records",
@@ -254,6 +259,11 @@ export default function MigrationsPage() {
                             <DropdownMenuItem className="gap-2" asChild>
                               <Link href={`/migrations/${job.jobId}`}>
                                 <FileSearch className="h-4 w-4" /> View Console
+                              </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem className="gap-2" asChild>
+                              <Link href={`/migrations/${job.jobId}/connection`}>
+                                <Settings2 className="h-4 w-4" /> Edit Connection
                               </Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem className="gap-2" asChild>

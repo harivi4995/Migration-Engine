@@ -24,6 +24,7 @@
         "tenant": { "type": "string" },
         "businessUnit": { "type": "string" },
         "source": { "type": "string" },
+        "sourceToken": { "type": "string" },
         "target": { "type": "string" },
         "status": { "type": "string", "enum": ["Active", "Completed", "Failed", "Scheduled"] },
         "progress": { "type": "number" },

@@ -58,6 +58,7 @@ export default function NewMigrationWizard() {
   const [currentStep, setCurrentStep] = useState(1)
   const [migrationName, setMigrationName] = useState("")
   const [sourcePlatform, setSourcePlatform] = useState("")
+  const [sourceToken, setSourceToken] = useState("")
   const [targetPlatform, setTargetPlatform] = useState("")
   const [targetApiPath, setTargetApiPath] = useState("")
   const [selectedTenant, setSelectedTenant] = useState("")
@@ -105,6 +106,8 @@ export default function NewMigrationWizard() {
   }, [filtersApplied, filteredStats.total, dryRunStats.ready, hasRunDryRun]);
 
   const handleTestConnection = async () => {
+    if (!sourceToken.trim()) return
+    
     setIsTestingConnection(true)
     setSourceVerified(false)
     await new Promise(resolve => setTimeout(resolve, 800))
@@ -200,6 +203,7 @@ export default function NewMigrationWizard() {
       tenant: selectedTenant || "Global",
       businessUnit: selectedBU || "Default",
       source: sourcePlatform || "HubSpot",
+      sourceToken: sourceToken,
       target: targetPlatform || "Resulticks",
       status: scheduleDate ? "Scheduled" : "Active",
       progress: 0,
@@ -360,7 +364,13 @@ export default function NewMigrationWizard() {
                     <div className="pt-4 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
                       <div className="space-y-2">
                         <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">HubSpot Private App Token *</Label>
-                        <Input type="password" placeholder="••••••••••••••••" className="border-orange-200 focus-visible:ring-orange-200 bg-slate-50/50" />
+                        <Input 
+                          type="password" 
+                          placeholder="••••••••••••••••" 
+                          className="border-orange-200 focus-visible:ring-orange-200 bg-slate-50/50" 
+                          value={sourceToken}
+                          onChange={(e) => { setSourceToken(e.target.value); setSourceVerified(false); }}
+                        />
                         <div className="flex items-center gap-1.5 text-[10px] text-slate-500 font-medium pt-1">
                           <Info className="h-3 w-3" />
                           <span>HubSpot &rarr; Settings &rarr; Integrations &rarr; Private Apps &rarr; Create Private App</span>
@@ -369,7 +379,7 @@ export default function NewMigrationWizard() {
                       <Button 
                         className={cn("w-full font-bold gap-2", sourceVerified ? "bg-teal-600 hover:bg-teal-700" : "bg-primary")}
                         onClick={handleTestConnection}
-                        disabled={isTestingConnection}
+                        disabled={isTestingConnection || !sourceToken.trim()}
                       >
                         {isTestingConnection ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckSquare className="h-4 w-4" />}
                         {sourceVerified ? "Re-test Connection" : "Test Connection"}
