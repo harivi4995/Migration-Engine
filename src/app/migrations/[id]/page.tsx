@@ -1,3 +1,4 @@
+
 "use client"
 
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
@@ -28,7 +29,7 @@ import { useParams, useRouter } from "next/navigation"
 import { useState, useEffect, useMemo } from "react"
 import { useToast } from "@/hooks/use-toast"
 import { RouteDisplay } from "../page"
-import { useFirestore, useCollection } from "@/firebase"
+import { useFirestore, useCollection, errorEmitter, FirestorePermissionError, type SecurityRuleContext } from "@/firebase"
 import { collection, query, where, updateDoc, doc, getDocs } from "firebase/firestore"
 import {
   AlertDialog,
@@ -98,7 +99,19 @@ export default function ExecutionPage() {
     const snapshot = await getDocs(q)
     if (!snapshot.empty) {
       const docRef = doc(db, "migrations", snapshot.docs[0].id)
-      updateDoc(docRef, { status: newStatus })
+      const updateData = { status: newStatus };
+      
+      // Update Firestore optimistically
+      updateDoc(docRef, updateData)
+        .catch(async (serverError) => {
+          const permissionError = new FirestorePermissionError({
+            path: docRef.path,
+            operation: 'update',
+            requestResourceData: updateData
+          } satisfies SecurityRuleContext);
+          errorEmitter.emit('permission-error', permissionError);
+        });
+
       toast({
         title: `Engine Status: ${newStatus}`,
         description: `Migration ${migrationId} has transitioned to ${newStatus} state.`,

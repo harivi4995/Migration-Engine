@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Button } from "@/components/ui/button"
@@ -24,8 +25,7 @@ import {
   Building2,
   Network,
   Filter,
-  AlertTriangle,
-  Zap
+  AlertTriangle
 } from "lucide-react"
 import Link from "next/link"
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
@@ -34,10 +34,8 @@ import { useState, useMemo } from "react"
 import { cn } from "@/lib/utils"
 import { useToast } from "@/hooks/use-toast"
 import { useRouter } from "next/navigation"
-import { useFirestore } from "@/firebase"
+import { useFirestore, errorEmitter, FirestorePermissionError, type SecurityRuleContext } from "@/firebase"
 import { collection, addDoc } from "firebase/firestore"
-import { errorEmitter } from "@/firebase/error-emitter"
-import { FirestorePermissionError } from "@/firebase/errors"
 
 const tenants = [
   { id: "etl", label: "ETL Automation (ETL)" },
@@ -138,7 +136,6 @@ export default function NewMigrationWizard() {
     const count = Object.values(selectedEntities).filter(Boolean).length
     const totalToScan = 10000 * count
     
-    // Simulate real-time scanning progress
     await new Promise(resolve => setTimeout(resolve, 600))
     setDryRunStats(prev => ({ ...prev, scanned: Math.floor(totalToScan * 0.4), warnings: Math.floor(40 * count) }))
     
@@ -215,23 +212,23 @@ export default function NewMigrationWizard() {
       checkpointIntervalMinutes: 15
     }
 
+    // Initiate write without awaiting to leverage optimistic local cache updates
     addDoc(collection(db, "migrations"), migrationData)
-      .then(() => {
-        toast({
-          title: "Migration Initialized",
-          description: `Allocated engine resources for ${jobId}. Redirecting to dashboard...`,
-        })
-        router.push("/migrations")
-      })
-      .catch((error) => {
+      .catch(async (serverError) => {
         const permissionError = new FirestorePermissionError({
           path: "migrations",
           operation: "create",
           requestResourceData: migrationData
-        })
-        errorEmitter.emit('permission-error', permissionError)
-      })
-      .finally(() => setIsStarting(false));
+        } satisfies SecurityRuleContext);
+        errorEmitter.emit('permission-error', permissionError);
+      });
+
+    // Proceed immediately to enhance perceived performance
+    toast({
+      title: "Migration Initialized",
+      description: `Allocated engine resources for ${jobId}. Redirecting to dashboard...`,
+    })
+    router.push("/migrations")
   }
 
   const steps = [
