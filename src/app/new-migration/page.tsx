@@ -249,7 +249,6 @@ export default function NewMigrationWizard() {
     { id: "forms", label: "Forms" },
     { id: "campaigns", label: "Email Campaigns" },
     { id: "workflows", label: "Workflows" },
-    { id: "properties", label: "Custom Properties" },
   ]
 
   const isNextDisabled = () => {
