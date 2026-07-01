@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from "@/firebase/client-provider";
+import { ClientAuthGuard } from "@/components/auth/client-auth-guard";
 
 export const metadata: Metadata = {
   title: 'MigraFlow Engine | Live Migration Dashboard',
@@ -22,7 +23,9 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <FirebaseClientProvider>
-          {children}
+          <ClientAuthGuard>
+            {children}
+          </ClientAuthGuard>
           <Toaster />
         </FirebaseClientProvider>
       </body>

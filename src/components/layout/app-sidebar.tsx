@@ -30,8 +30,8 @@ import {
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { useUser } from "@/firebase"
-
+import { useUser, mockLogout } from "@/firebase"
+ 
 const navigation = {
   main: [
     { name: "Dashboard", href: "/", icon: LayoutDashboard },
@@ -42,13 +42,14 @@ const navigation = {
     { name: "CLI Console", href: "/cli", icon: Terminal },
   ],
 }
-
+ 
 export function AppSidebar() {
   const pathname = usePathname()
   const router = useRouter()
   const { user } = useUser()
-
+ 
   const handleLogout = () => {
+    mockLogout()
     router.push("/login")
   }
 

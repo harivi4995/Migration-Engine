@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Database, Loader2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { mockLogin } from "@/firebase"
 
 export default function LoginPage() {
   const router = useRouter()
@@ -19,8 +20,13 @@ export default function LoginPage() {
     e.preventDefault()
     setLoading(true)
     
+    const form = e.target as HTMLFormElement
+    const emailInput = form.querySelector('input[type="email"]') as HTMLInputElement
+    const email = emailInput?.value || "operator@company.com"
+
     // Simple simulated authentication
     setTimeout(() => {
+      mockLogin(email)
       toast({ 
         title: "Success", 
         description: "Authentication successful. Accessing dashboard." 

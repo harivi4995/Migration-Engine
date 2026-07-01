@@ -2,21 +2,34 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { User, onAuthStateChanged } from 'firebase/auth';
-import { useAuth } from '../provider';
 
 export function useUser() {
-  const auth = useAuth();
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<{ email: string } | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
+    const handleAuthChange = () => {
+      const email = typeof window !== 'undefined' ? sessionStorage.getItem('mock_user_email') : null;
+      if (email) {
+        setUser({ email } as any);
+      } else {
+        setUser(null);
+      }
       setLoading(false);
-    });
-    return () => unsubscribe();
-  }, [auth]);
+    };
+
+    handleAuthChange();
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('mock-auth-changed', handleAuthChange);
+    }
+    return () => {
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('mock-auth-changed', handleAuthChange);
+      }
+    };
+  }, []);
 
   return { user, loading };
 }
+
